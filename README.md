@@ -1,6 +1,6 @@
 # FML (OpenFlexo) for Eclipse
 
-Support of FML, the modeling language of OpenFlexo, in Eclipse (2024-06 or later): the generic editor, backed by the OpenFlexo
+Support of FML, the modeling language of OpenFlexo, in Eclipse (2024-06 or later): an **FML Editor**, which is the generic editor of Eclipse, backed by the OpenFlexo
 FML language server (`fml-lsp` of openflexo-core) through LSP4E, and coloured by TM4E.
 
 ## What it gives
@@ -24,6 +24,9 @@ instance those of the next release), and leave an Eclipse that does not start: t
 2026-12. With the site of this plug-in alone, the install adds one bundle and changes nothing else.
 
 ## Settings
+
+A file last opened with "Open With > Generic Code Editor", or whose tab was left open by an earlier version, stays in that editor: choose
+`Open With > FML Editor` once.
 
 `Preferences > FML (OpenFlexo)`: the Java of the server, the options of its JVM, a server built locally. `Project > Restart the FML
 language server` restarts it.

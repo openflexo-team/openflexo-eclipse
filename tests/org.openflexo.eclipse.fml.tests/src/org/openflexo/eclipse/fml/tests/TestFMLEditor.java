@@ -1,6 +1,9 @@
 package org.openflexo.eclipse.fml.tests;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -15,25 +18,36 @@ import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.ResourcesPlugin;
+import org.eclipse.core.runtime.Platform;
+import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.ITextViewer;
 import org.eclipse.jface.text.TextAttribute;
 import org.eclipse.jface.text.contentassist.ICompletionProposal;
 import org.eclipse.lsp4e.operations.completion.LSContentAssistProcessor;
 import org.eclipse.swt.custom.StyleRange;
+import org.eclipse.swt.graphics.Image;
+import org.eclipse.swt.graphics.ImageData;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.tm4e.ui.TMUIPlugin;
 import org.eclipse.tm4e.ui.themes.ITheme;
 import org.eclipse.tm4e.ui.themes.IThemeManager;
+import org.eclipse.ui.IEditorDescriptor;
 import org.eclipse.ui.IEditorPart;
+import org.eclipse.ui.IEditorRegistry;
 import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.contexts.IContextService;
 import org.eclipse.ui.ide.IDE;
+import org.eclipse.ui.model.IWorkbenchAdapter;
 import org.eclipse.ui.texteditor.ITextEditor;
 import org.junit.Test;
 
 /** Opens an FML unit in the editor, against the embedded language server: diagnostics, colouring, completion */
 public class TestFMLEditor {
+
+	private static final String EDITOR_ID = "org.openflexo.eclipse.fml.editor";
+	private static final String GENERIC_EDITOR_ID = "org.eclipse.ui.genericeditor.GenericEditor";
 
 	private static final String UNIT = "@URI(\"http://openflexo.org/eclipse/test/Broken.fml\")\n" //
 			+ "@Version(\"0.1\")\n" //
@@ -53,7 +67,14 @@ public class TestFMLEditor {
 		file.create(new ByteArrayInputStream(UNIT.getBytes(StandardCharsets.UTF_8)), true, null);
 
 		IEditorPart editor = IDE.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
-		assertEquals("org.eclipse.ui.genericeditor.GenericEditor", editor.getSite().getId());
+		assertEquals(EDITOR_ID, editor.getSite().getId());
+		assertEquals("FML Editor", editor.getSite().getRegisteredName());
+		// The FML icon on the tab, and on the file as the explorers ask for it
+		assertArrayEquals(pixels(icon("fml.png").createImage()), pixels(editor.getTitleImage()));
+		assertArrayEquals(pixels(icon("fml.png").createImage()), pixels(file.getAdapter(IWorkbenchAdapter.class).getImageDescriptor(file).createImage()));
+		// The keys of the generic editor, those of LSP4E among them
+		assertTrue(PlatformUI.getWorkbench().getService(IContextService.class).getActiveContextIds()
+				.contains("org.eclipse.ui.genericeditor.genericEditorContext"));
 
 		// Diagnostics of the server, as markers on the file
 		waitFor("the error on line 5", () -> errorLines(file).contains(5));
@@ -76,6 +97,37 @@ public class TestFMLEditor {
 		assertTrue("'concept' is not proposed in " + Arrays.toString(Arrays.stream(proposals).map(p -> p.getDisplayString()).toArray()),
 				Arrays.stream(proposals).anyMatch(p -> p.getDisplayString().contains("concept")));
 		assertTrue(document.get().startsWith("@URI"));
+	}
+
+	private static ImageDescriptor icon(String name) {
+		return ImageDescriptor.createFromURL(Platform.getBundle("org.openflexo.eclipse.fml").getEntry("icons/" + name));
+	}
+
+	/** Of an image as drawn, not of its file: the system may change the colours */
+	private static int[] pixels(Image image) {
+		ImageData data = image.getImageData();
+		int[] pixels = new int[data.width * data.height];
+		for (int i = 0; i < pixels.length; i++) {
+			int x = i % data.width;
+			int y = i / data.width;
+			// A transparent pixel has no colour
+			RGB rgb = data.palette.getRGB(data.getPixel(x, y));
+			pixels[i] = data.getAlpha(x, y) == 0 ? -1 : rgb.red << 16 | rgb.green << 8 | rgb.blue;
+		}
+		return pixels;
+	}
+
+	/** FML opens in its own editor, with its icon; the generic editor stays available and keeps the other text files */
+	@Test
+	public void fmlHasItsEditor() {
+		IEditorRegistry editors = PlatformUI.getWorkbench().getEditorRegistry();
+		IEditorDescriptor fml = editors.findEditor(EDITOR_ID);
+		assertEquals(EDITOR_ID, editors.getDefaultEditor("Foo.fml").getId());
+		assertTrue(Arrays.stream(editors.getEditors("Foo.fml")).anyMatch(e -> e.getId().equals(GENERIC_EDITOR_ID)));
+		assertNotEquals(EDITOR_ID, editors.getDefaultEditor("Foo.txt").getId());
+		assertNotNull("the icon is not found", fml.getImageDescriptor().getImageData(100));
+		assertEquals(16, fml.getImageDescriptor().getImageData(100).width);
+		assertEquals(32, fml.getImageDescriptor().getImageData(200).width);
 	}
 
 	/** FML has the colours of VS Code, without a setting, and the other languages keep theirs */

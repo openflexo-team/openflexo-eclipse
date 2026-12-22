@@ -7,8 +7,23 @@
   </extension>
 
   <extension point="org.eclipse.ui.editors">
-    <editorContentTypeBinding contentTypeId="org.openflexo.eclipse.fml.contentType"
-        editorId="org.eclipse.ui.genericeditor.GenericEditor"/>
+    <!-- The generic editor itself, under our name: what LSP4E and TM4E bring goes by content type. Its class is internal to Eclipse.
+         Its icon is the one Eclipse shows for the files, in the explorers -->
+    <editor id="org.openflexo.eclipse.fml.editor" name="FML Editor" icon="icons/fml.png" default="true"
+        class="org.eclipse.ui.genericeditor/org.eclipse.ui.internal.genericeditor.ExtensionBasedTextEditor"
+        contributorClass="org.eclipse.ui.editors.text.TextEditorActionContributor">
+      <contentTypeBinding contentTypeId="org.openflexo.eclipse.fml.contentType"/>
+    </editor>
+  </extension>
+  <!-- The same icon on the tab, also when the file is opened in the generic editor -->
+  <extension point="org.eclipse.ui.genericeditor.icons">
+    <icon contentType="org.openflexo.eclipse.fml.contentType" icon="icons/fml.png"/>
+  </extension>
+  <!-- What Eclipse gives to the generic editor by its id: block selection, word wrap, whitespace, and the occurrences below -->
+  <extension point="org.eclipse.ui.actionSetPartAssociations">
+    <actionSetPartAssociation targetID="org.eclipse.ui.edit.text.actionSet.presentation">
+      <part id="org.openflexo.eclipse.fml.editor"/>
+    </actionSetPartAssociation>
   </extension>
 
   <extension point="org.eclipse.lsp4e.languageServer">
@@ -50,6 +65,15 @@
   <extension point="org.eclipse.ui.menus">
     <menuContribution locationURI="menu:project?after=additions">
       <command commandId="org.openflexo.eclipse.fml.restartServer"/>
+    </menuContribution>
+    <menuContribution locationURI="toolbar:org.eclipse.ui.edit.text.actionSet.presentation">
+      <command commandId="org.eclipse.ui.genericeditor.togglehighlight" style="toggle">
+        <visibleWhen>
+          <with variable="activeEditorId">
+            <equals value="org.openflexo.eclipse.fml.editor"/>
+          </with>
+        </visibleWhen>
+      </command>
     </menuContribution>
   </extension>
 </plugin>

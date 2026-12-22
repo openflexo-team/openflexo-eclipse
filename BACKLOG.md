@@ -34,16 +34,16 @@ user; the preference page and the restart command have no test.
 diagnostics of the server and its completion; a preference page sets the Java, the options of the JVM and a local server; a
 command restarts the server.
 
-### ECLIPSE-F-5 — An editor named "FML Editor"  ·  `DEFERRED`
+### ECLIPSE-F-5 — An editor named "FML Editor"  ·  `DONE`
 
-Decided on 2026-12-22: later.
+**Problem.** A FML file opened in the editor of Eclipse named "Generic Code Editor", with its icon: nothing said it is FML.
 
-**Problem.** A FML file opens in the editor of Eclipse named "Generic Code Editor", with its icon: nothing says it is FML.
+**Done (2026-12-23).** The plug-in declares its own editor (`org.openflexo.eclipse.fml.editor`), on the class of the
+generic editor: same colouring, diagnostics, completion and keys. The toolbar buttons that Eclipse gives to the generic editor by its id
+are declared again for ours. The tab and the `.fml` files have the FML icon of the application. "Find References" is not in its context menu: the server does not answer it.
 
-**Option.** Declare our own editor, with its name and an FML icon, reusing the class of the generic editor: same behaviour. That
-class is internal to Eclipse, so a later version may break it.
-
-**Acceptance.** A `.fml` file opens by default in "FML Editor", with colouring, diagnostics and completion as before.
+**Limit.** The class is internal to Eclipse (it is the same in 2024-06 and 2026-09): a later version may move it, and FML files would then not
+open. The test of the editor shows it. "Open With > Generic Code Editor" stays available.
 
 ### ECLIPSE-F-6 — FML in the colours of VS Code  ·  `DONE`
 
