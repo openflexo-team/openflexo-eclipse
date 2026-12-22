@@ -1,0 +1,45 @@
+# FML (OpenFlexo) for Eclipse
+
+Support of FML, the modeling language of OpenFlexo, in Eclipse (2024-06 or later): the generic editor, backed by the OpenFlexo
+FML language server (`fml-lsp` of openflexo-core) through LSP4E, and coloured by TM4E.
+
+## What it gives
+
+Diagnostics, completion and the other features of the server for the units `Foo.fml/Foo.fml` of the projects of the workspace,
+and syntax colouring. The server is embedded and runs on the Java that runs Eclipse. It stays one hour after the last FML file is closed,
+since it loads the whole workspace when it starts (several seconds on a large one). The open file is analysed first, after a few seconds;
+until then, completion proposes what the text allows.
+
+## Installing
+
+The Eclipse must already hold LSP4E and TM4E, as the packages for Java and for modeling do.
+
+1. `Help > Install New Software... > Add... > Archive...`, choose `site/target/org.openflexo.eclipse.site-<version>.zip`.
+2. Check **FML (OpenFlexo)**.
+3. **Uncheck "Contact all update sites during install to find required software"** (bottom of the dialog).
+4. On the next page, **Install Details**, only FML (OpenFlexo) must be listed. If other items are installed or updated, cancel.
+
+**Why.** With all sites contacted, p2 may take newer versions of parts of the platform from the sites the Eclipse knows (for
+instance those of the next release), and leave an Eclipse that does not start: this happened with a 2026-09 whose sites included
+2026-12. With the site of this plug-in alone, the install adds one bundle and changes nothing else.
+
+## Settings
+
+`Preferences > FML (OpenFlexo)`: the Java of the server, the options of its JVM, a server built locally. `Project > Restart the FML
+language server` restarts it.
+
+The colours are those of VS Code (Light+, or Dark+ when Eclipse is dark), for FML only: themes **FML Light** and **FML Dark**. Another
+theme is chosen by a right click in the editor, `Switch to Theme...`, or in `Preferences > TextMate > Theme`.
+
+## Current limits (`ECLIPSE-F-1`)
+
+- FML and FML-RT only: no technology adapter yet (`ECLIPSE-F-2`).
+- A change made outside Eclipse (git, another program) is seen once the workspace is refreshed.
+
+## Building
+
+A Java 21 and Maven 3.9.9 or later (Tycho). The server is taken from a local build of the workspace:
+
+    ./gradlew :openflexo-core:fml-lsp:installDist     # from openflexo-dev
+    scripts/prepare.sh                                # server, grammar and editing rules into the plug-in
+    mvn verify                                        # update site in site/target, and a test in a real Eclipse (needs a display)

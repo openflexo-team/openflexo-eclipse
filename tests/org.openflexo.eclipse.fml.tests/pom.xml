@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.openflexo.eclipse</groupId>
+    <artifactId>openflexo-eclipse</artifactId>
+    <version>3.0.0-SNAPSHOT</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>org.openflexo.eclipse.fml.tests</artifactId>
+  <packaging>eclipse-test-plugin</packaging>
+  <profiles>
+    <profile>
+      <!-- SWT needs the first thread of the JVM on macOS -->
+      <id>macos</id>
+      <activation><os><family>mac</family></os></activation>
+      <properties><ui.test.argLine>-XstartOnFirstThread</ui.test.argLine></properties>
+    </profile>
+  </profiles>
+  <properties>
+    <ui.test.argLine></ui.test.argLine>
+  </properties>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.eclipse.tycho</groupId>
+        <artifactId>tycho-surefire-plugin</artifactId>
+        <version>${tycho.version}</version>
+        <configuration>
+          <useUIHarness>true</useUIHarness>
+          <useUIThread>true</useUIThread>
+          <argLine>${ui.test.argLine}</argLine>
+          <forkedProcessTimeoutInSeconds>600</forkedProcessTimeoutInSeconds>
+          <dependencies>
+            <!-- The IDE application of the test workbench -->
+            <dependency><type>eclipse-feature</type><artifactId>org.eclipse.platform</artifactId></dependency>
+          </dependencies>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

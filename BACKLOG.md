@@ -1,0 +1,75 @@
+# openflexo-eclipse — Backlog
+
+Features and evolutions to develop in openflexo-eclipse, the Eclipse plug-in for FML. Known bugs go to `KNOWN_DEFECTS.md`
+(identifiers `ECLIPSE-D-<n>`), not here. What the FML language server itself does is recorded in openflexo-core (`CORE-F-<n>`).
+
+Identifiers are stable and never reused: `ECLIPSE-F-<n>`.
+
+Status legend: `TODO` · `IN PROGRESS` · `BLOCKED` · `NOT REPRODUCED` · `DONE` · `DEFERRED`.
+
+---
+
+## Editor
+
+### ECLIPSE-F-1 — FML in Eclipse: editor backed by the FML language server  ·  `IN PROGRESS`
+
+**Problem (2026-12-22).** VS Code has an extension for FML (openflexo-vscode), Eclipse has nothing.
+
+**Decided with the user (2026-12-22).**
+- A repository of its own, `openflexo-eclipse`, with a p2 update site, built with **Tycho** (an exception to "Gradle only").
+- Eclipse **2024-06** or later. LSP4E for the protocol, TM4E for the colouring, the grammar of the VS Code extension.
+- The server is the `dist` of `fml-lsp`, embedded in the plug-in, run by the Java that runs Eclipse (preference to change it).
+- One feature per technology adapter, as the VS Code extensions (`ECLIPSE-F-2`).
+
+**Phases.** (1) editor, embedded server, diagnostics, completion, colouring, FML and FML-RT only; (2) server: several projects
+(`CORE-F-44`) and output folders (`CORE-F-39`), the grammar moved into the distribution of `fml-lsp`; (3) adapters
+(`ECLIPSE-F-2`); (4) CI and publication (`ECLIPSE-F-3`); (5) view FML (`ECLIPSE-F-4`).
+
+**Progress (2026-12-22).** Phases 1 and 2 built: update site and tests in a real Eclipse (diagnostics, colouring, completion, a
+project created while the server runs and a unit created in it, then changed without its editor), preference page, restart command. The plug-in sends
+`workspace/didChangeWatchedFiles` from the resource changes, LSP4E refusing the dynamic registration of the server. Left: a try by the
+user; the preference page and the restart command have no test.
+
+**Acceptance criteria.** With the plug-in installed, opening `Foo.fml/Foo.fml` of a project shows its colouring, the
+diagnostics of the server and its completion; a preference page sets the Java, the options of the JVM and a local server; a
+command restarts the server.
+
+### ECLIPSE-F-5 — An editor named "FML Editor"  ·  `DEFERRED`
+
+Decided on 2026-12-22: later.
+
+**Problem.** A FML file opens in the editor of Eclipse named "Generic Code Editor", with its icon: nothing says it is FML.
+
+**Option.** Declare our own editor, with its name and an FML icon, reusing the class of the generic editor: same behaviour. That
+class is internal to Eclipse, so a later version may break it.
+
+**Acceptance.** A `.fml` file opens by default in "FML Editor", with colouring, diagnostics and completion as before.
+
+### ECLIPSE-F-6 — FML in the colours of VS Code  ·  `DONE`
+
+**Problem.** The default theme of TM4E (Solarized Light) gives FML other colours than VS Code.
+
+**Done (2026-12-23).** The plug-in brings two TM4E themes, `themes/fml-light.css` and `themes/fml-dark.css`, with the colours of Light+ and
+Dark+ for the scopes of the grammar, associated with `source.fml` only. A theme the user chose for FML is kept. A scope added to the
+grammar with another colour in VS Code must be added to both files.
+
+## Technology adapters
+
+### ECLIPSE-F-2 — One feature per technology adapter  ·  `TODO`
+
+The adapter features carry the `lsp-bundle` of their adapter and declare it through an extension point of the main plug-in,
+which adds the jars to the classpath of the server; a preference adds folders of bundles built locally.
+
+## Build and delivery
+
+### ECLIPSE-F-3 — Jenkins job and publication of the update site  ·  `TODO`
+
+Build and test on Jenkins, publication of the update site on downloads.openflexo.org. The download page must give the install steps
+of the README: with "Contact all update sites" checked, p2 upgraded the platform of a user's Eclipse, which no longer started
+(2026-12-22).
+
+## Views
+
+### ECLIPSE-F-4 — A view FML with the natures and the icons of OpenFlexo  ·  `TODO`
+
+The request `fml/outline` of the server (`VSCODE-F-5`), instead of the generic outline of LSP4E.

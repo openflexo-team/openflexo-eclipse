@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+  <extension point="org.eclipse.core.contenttype.contentTypes">
+    <content-type id="org.openflexo.eclipse.fml.contentType" name="FML" base-type="org.eclipse.core.runtime.text"
+        file-extensions="fml" priority="normal"/>
+  </extension>
+
+  <extension point="org.eclipse.ui.editors">
+    <editorContentTypeBinding contentTypeId="org.openflexo.eclipse.fml.contentType"
+        editorId="org.eclipse.ui.genericeditor.GenericEditor"/>
+  </extension>
+
+  <extension point="org.eclipse.lsp4e.languageServer">
+    <server id="org.openflexo.eclipse.fml.server" label="FML language server"
+        class="org.openflexo.eclipse.fml.FMLLanguageServerConnection" singleton="true"
+        lastDocumentDisconnectedTimeout="3600"/>
+    <contentTypeMapping id="org.openflexo.eclipse.fml.server" languageId="fml"
+        contentType="org.openflexo.eclipse.fml.contentType"/>
+  </extension>
+
+  <extension point="org.eclipse.tm4e.registry.grammars">
+    <grammar scopeName="source.fml" path="syntaxes/fml.tmLanguage.json"/>
+    <scopeNameContentTypeBinding contentTypeId="org.openflexo.eclipse.fml.contentType" scopeName="source.fml"/>
+  </extension>
+  <!-- The colours of VS Code, for FML only; a theme the user chooses for FML replaces them -->
+  <extension point="org.eclipse.tm4e.ui.themes">
+    <theme id="org.openflexo.eclipse.fml.theme.light" name="FML Light" path="themes/fml-light.css"/>
+    <theme id="org.openflexo.eclipse.fml.theme.dark" name="FML Dark" path="themes/fml-dark.css" dark="true"/>
+    <themeAssociation themeId="org.openflexo.eclipse.fml.theme.light" scopeName="source.fml" whenDark="false"/>
+    <themeAssociation themeId="org.openflexo.eclipse.fml.theme.dark" scopeName="source.fml" whenDark="true"/>
+  </extension>
+  <extension point="org.eclipse.tm4e.languageconfiguration.languageConfigurations">
+    <languageConfiguration contentTypeId="org.openflexo.eclipse.fml.contentType" path="syntaxes/language-configuration.json"/>
+  </extension>
+  <extension point="org.eclipse.ui.genericeditor.presentationReconcilers">
+    <presentationReconciler class="org.eclipse.tm4e.ui.text.TMPresentationReconciler"
+        contentType="org.openflexo.eclipse.fml.contentType"/>
+  </extension>
+
+  <extension point="org.eclipse.ui.preferencePages">
+    <page id="org.openflexo.eclipse.fml.preferences" name="FML (OpenFlexo)" class="org.openflexo.eclipse.fml.FMLPreferencePage"/>
+  </extension>
+  <extension point="org.eclipse.ui.commands">
+    <command id="org.openflexo.eclipse.fml.restartServer" name="Restart the FML language server"/>
+  </extension>
+  <extension point="org.eclipse.ui.handlers">
+    <handler commandId="org.openflexo.eclipse.fml.restartServer" class="org.openflexo.eclipse.fml.RestartServerHandler"/>
+  </extension>
+  <extension point="org.eclipse.ui.menus">
+    <menuContribution locationURI="menu:project?after=additions">
+      <command commandId="org.openflexo.eclipse.fml.restartServer"/>
+    </menuContribution>
+  </extension>
+</plugin>

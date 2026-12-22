@@ -1,0 +1,11 @@
+/* The colours of the theme Dark+ of VS Code, for the scopes of fml.tmLanguage.json */
+.comment { color: #6A9955; }
+.keyword { color: #569CD6; }
+.storage { color: #569CD6; }
+.constant.language { color: #569CD6; }
+.constant.numeric { color: #B5CEA8; }
+.constant.character.escape { color: #D7BA7D; }
+.string { color: #CE9178; }
+
+.editor { background-color: #1E1E1E; color: #D4D4D4; }
+.editor.lineHighlight { background-color: #2A2A2A; }

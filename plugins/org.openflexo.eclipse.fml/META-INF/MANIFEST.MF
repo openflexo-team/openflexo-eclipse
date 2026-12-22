@@ -1,0 +1,22 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: FML (OpenFlexo)
+Bundle-SymbolicName: org.openflexo.eclipse.fml;singleton:=true
+Bundle-Version: 3.0.0.qualifier
+Bundle-Vendor: OpenFlexo
+Automatic-Module-Name: org.openflexo.eclipse.fml
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Require-Bundle: org.eclipse.core.runtime,
+ org.eclipse.core.resources,
+ org.eclipse.core.contenttype,
+ org.eclipse.ui,
+ org.eclipse.ui.genericeditor,
+ org.eclipse.jface.text,
+ org.eclipse.lsp4e,
+ org.eclipse.lsp4j,
+ com.google.gson,
+ org.eclipse.core.commands,
+ org.eclipse.tm4e.ui,
+ org.eclipse.tm4e.registry,
+ org.eclipse.tm4e.languageconfiguration
+Eclipse-BundleShape: dir

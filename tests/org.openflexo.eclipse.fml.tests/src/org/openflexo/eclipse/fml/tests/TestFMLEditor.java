@@ -1,0 +1,187 @@
+package org.openflexo.eclipse.fml.tests;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.function.BooleanSupplier;
+
+import org.eclipse.core.resources.IFile;
+import org.eclipse.core.resources.IFolder;
+import org.eclipse.core.resources.IMarker;
+import org.eclipse.core.resources.IProject;
+import org.eclipse.core.resources.IResource;
+import org.eclipse.core.resources.ResourcesPlugin;
+import org.eclipse.jface.text.IDocument;
+import org.eclipse.jface.text.ITextViewer;
+import org.eclipse.jface.text.TextAttribute;
+import org.eclipse.jface.text.contentassist.ICompletionProposal;
+import org.eclipse.lsp4e.operations.completion.LSContentAssistProcessor;
+import org.eclipse.swt.custom.StyleRange;
+import org.eclipse.swt.graphics.RGB;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.tm4e.ui.TMUIPlugin;
+import org.eclipse.tm4e.ui.themes.ITheme;
+import org.eclipse.tm4e.ui.themes.IThemeManager;
+import org.eclipse.ui.IEditorPart;
+import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.ide.IDE;
+import org.eclipse.ui.texteditor.ITextEditor;
+import org.junit.Test;
+
+/** Opens an FML unit in the editor, against the embedded language server: diagnostics, colouring, completion */
+public class TestFMLEditor {
+
+	private static final String UNIT = "@URI(\"http://openflexo.org/eclipse/test/Broken.fml\")\n" //
+			+ "@Version(\"0.1\")\n" //
+			+ "model Broken {\n" //
+			+ "\tint count;\n" //
+			+ "\tStrin name;\n" //
+			+ "}\n";
+
+	@Test
+	public void editorIsBackedByTheLanguageServer() throws Exception {
+		IProject project = ResourcesPlugin.getWorkspace().getRoot().getProject("fml-test");
+		project.create(null);
+		project.open(null);
+		IFolder folder = project.getFolder("Broken.fml");
+		folder.create(true, true, null);
+		IFile file = folder.getFile("Broken.fml");
+		file.create(new ByteArrayInputStream(UNIT.getBytes(StandardCharsets.UTF_8)), true, null);
+
+		IEditorPart editor = IDE.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
+		assertEquals("org.eclipse.ui.genericeditor.GenericEditor", editor.getSite().getId());
+
+		// Diagnostics of the server, as markers on the file
+		waitFor("the error on line 5", () -> errorLines(file).contains(5));
+
+		ITextViewer viewer = editor.getAdapter(ITextViewer.class);
+
+		// Colouring of TM4E: the keyword "model" is styled
+		int model = UNIT.indexOf("model");
+		waitFor("the colouring of 'model'", () -> {
+			StyleRange style = viewer.getTextWidget().getStyleRangeAtOffset(model);
+			return style != null && style.foreground != null && (style.foreground.getRGB().equals(new RGB(0, 0, 255))
+					|| style.foreground.getRGB().equals(new RGB(86, 156, 214)));
+		});
+
+		// Completion of the server
+		IDocument document = ((ITextEditor) editor).getDocumentProvider().getDocument(editor.getEditorInput());
+		int offset = UNIT.indexOf("\tStrin");
+		ICompletionProposal[] proposals = new LSContentAssistProcessor().computeCompletionProposals(viewer, offset);
+		assertTrue("No proposal", proposals != null && proposals.length > 0);
+		assertTrue("'concept' is not proposed in " + Arrays.toString(Arrays.stream(proposals).map(p -> p.getDisplayString()).toArray()),
+				Arrays.stream(proposals).anyMatch(p -> p.getDisplayString().contains("concept")));
+		assertTrue(document.get().startsWith("@URI"));
+	}
+
+	/** FML has the colours of VS Code, without a setting, and the other languages keep theirs */
+	@Test
+	public void coloursAreThoseOfVSCode() {
+		String[] scopes = { "keyword.other.fml", "storage.type.primitive.fml", "string.quoted.double.fml", "constant.character.escape.fml",
+				"comment.block.fml", "constant.numeric.fml", "constant.language.fml" };
+		RGB[] light = { new RGB(0, 0, 255), new RGB(0, 0, 255), new RGB(163, 21, 21), new RGB(238, 0, 0), new RGB(0, 128, 0),
+				new RGB(9, 134, 88), new RGB(0, 0, 255) };
+		RGB[] dark = { new RGB(86, 156, 214), new RGB(86, 156, 214), new RGB(206, 145, 120), new RGB(215, 186, 125),
+				new RGB(106, 153, 85), new RGB(181, 206, 168), new RGB(86, 156, 214) };
+		IThemeManager themes = TMUIPlugin.getThemeManager();
+		for (int i = 0; i < scopes.length; i++) {
+			assertEquals(scopes[i], light[i], colour(themes.getThemeForScope("source.fml", false), scopes[i]));
+			assertEquals(scopes[i], dark[i], colour(themes.getThemeForScope("source.fml", true), scopes[i]));
+		}
+		assertEquals(themes.getDefaultTheme(false).getId(), themes.getThemeForScope("source.other", false).getId());
+	}
+
+	private static RGB colour(ITheme theme, String scope) {
+		return ((TextAttribute) theme.getToken(scope).getData()).getForeground().getRGB();
+	}
+
+	private static final String B_URI = "http://openflexo.org/eclipse/test/B.fml";
+
+	private static final String A = "use org.openflexo.foundation.fml.rt.FMLRTModelSlot as FMLRT;\n\nimport [\"" + B_URI + "\"];\n\n"
+			+ "@URI(\"http://openflexo.org/eclipse/test/A.fml\")\n@Version(\"0.1\")\nmodel A {\n  Item item with ConceptInstance();\n}\n";
+
+	private static final String B = "@URI(\"" + B_URI + "\")\n@Version(\"0.1\")\nmodel B {\n  concept Item {\n  }\n}\n";
+
+	/**
+	 * A project created once the server runs is a resource center (CORE-F-44), and the unit it brings, never opened, is seen by the unit
+	 * that imports it
+	 */
+	@Test
+	public void unitOfAProjectCreatedLaterIsSeen() throws Exception {
+		IFile a = createUnit("project-a", "A", A);
+		IDE.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), a);
+		waitFor("the errors of the missing import", () -> !errorLines(a).isEmpty());
+
+		// The project first, empty, then its unit once the server has added the folder: only the file event of the plug-in shows it
+		IProject later = ResourcesPlugin.getWorkspace().getRoot().getProject("project-b");
+		later.create(null);
+		later.open(null);
+		pause(5_000);
+		IFile b = createUnit("project-b", "B", B);
+		waitFor("the errors to disappear", () -> errorLines(a).isEmpty() && !hasMarker(a, "should have a type"));
+
+		// B changed without its editor, as by git: the plug-in tells the server. A type that does not resolve any more is a warning
+		b.setContents(new ByteArrayInputStream(B.replace("concept Item", "concept Other").getBytes(StandardCharsets.UTF_8)), true, false,
+				null);
+		waitFor("the unresolved type of the renamed concept", () -> hasMarker(a, "should have a type"));
+	}
+
+	private static IFile createUnit(String projectName, String name, String text) throws Exception {
+		IProject project = ResourcesPlugin.getWorkspace().getRoot().getProject(projectName);
+		if (!project.exists()) {
+			project.create(null);
+			project.open(null);
+		}
+		IFolder folder = project.getFolder(name + ".fml");
+		folder.create(true, true, null);
+		IFile file = folder.getFile(name + ".fml");
+		file.create(new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)), true, null);
+		return file;
+	}
+
+	private static boolean hasMarker(IFile file, String message) {
+		try {
+			return Arrays.stream(file.findMarkers(IMarker.PROBLEM, true, IResource.DEPTH_ZERO))
+					.anyMatch(m -> m.getAttribute(IMarker.MESSAGE, "").contains(message));
+		} catch (Exception e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	private static java.util.List<Integer> errorLines(IFile file) {
+		try {
+			return Arrays.stream(file.findMarkers(IMarker.PROBLEM, true, IResource.DEPTH_ZERO))
+					.filter(m -> m.getAttribute(IMarker.SEVERITY, -1) == IMarker.SEVERITY_ERROR)
+					.map(m -> m.getAttribute(IMarker.LINE_NUMBER, -1)).collect(java.util.stream.Collectors.toList());
+		} catch (Exception e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	private static void pause(long milliseconds) {
+		long end = System.currentTimeMillis() + milliseconds;
+		waitFor("the end of a pause", () -> System.currentTimeMillis() > end);
+	}
+
+	/** Runs the user interface until the condition holds */
+	private static void waitFor(String what, BooleanSupplier condition) {
+		long end = System.currentTimeMillis() + 90_000;
+		Display display = Display.getCurrent();
+		while (!condition.getAsBoolean()) {
+			if (System.currentTimeMillis() > end) {
+				fail("Timed out waiting for " + what);
+			}
+			if (!display.readAndDispatch()) {
+				try {
+					Thread.sleep(50);
+				} catch (InterruptedException e) {
+					throw new IllegalStateException(e);
+				}
+			}
+		}
+	}
+}

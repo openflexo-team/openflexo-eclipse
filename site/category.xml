@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<site>
+  <feature id="org.openflexo.eclipse.fml.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <category-def name="openflexo" label="OpenFlexo"/>
+</site>
