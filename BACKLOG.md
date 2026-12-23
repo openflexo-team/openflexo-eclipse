@@ -39,7 +39,7 @@ command restarts the server.
 **Problem.** A FML file opened in the editor of Eclipse named "Generic Code Editor", with its icon: nothing said it is FML.
 
 **Done (2026-12-23).** The plug-in declares its own editor (`org.openflexo.eclipse.fml.editor`), on the class of the
-generic editor: same colouring, diagnostics, completion and keys. The toolbar buttons that Eclipse gives to the generic editor by its id
+generic editor (extended since for the outline, `ECLIPSE-F-4`): same colouring, diagnostics, completion and keys. The toolbar buttons that Eclipse gives to the generic editor by its id
 are declared again for ours. The tab and the `.fml` files have the FML icon of the application. "Find References" is not in its context menu: the server does not answer it.
 
 **Limit.** The class is internal to Eclipse (it is the same in 2024-06 and 2026-09): a later version may move it, and FML files would then not
@@ -72,7 +72,7 @@ installed, that one is reported. `BillOfMaterials` of `mom-challenge` goes from 
 
 ## Build and delivery
 
-### ECLIPSE-F-3 — Jenkins job and publication of the update site  ·  `IN PROGRESS`
+### ECLIPSE-F-3 — Jenkins job and publication of the update site  ·  `DONE`
 
 Build and test on Jenkins, publication of the update site on downloads.openflexo.org. The download page must give the install steps
 of the README: with "Contact all update sites" checked, p2 upgraded the platform of a user's Eclipse, which no longer started
@@ -93,10 +93,26 @@ server and the adapters published by that cascade, passes.
 
 **First publication (2026-12-23).** Build #2 is green (12 tests under Linux). Build #3 published `3.0.0.202612231133`; the main feature and the four
 adapters install from `https://downloads.openflexo.org/FML-Eclipse/3.0-SNAPSHOT/update-site/` in a new Eclipse 2024-06. The Jenkins machines have
-no JDK 21 (checked): the one downloaded stays in the workspace of the job. Left: the page of the download server (`WEB-F-23`).
+no JDK 21 (checked): the one downloaded stays in the workspace of the job. The page of the download
+server gives the install steps (`WEB-F-23`).
 
 ## Views
 
-### ECLIPSE-F-4 — A view FML with the natures and the icons of OpenFlexo  ·  `TODO`
+### ECLIPSE-F-4 — The outline of a unit with the natures and the icons of OpenFlexo  ·  `DONE`
 
-The request `fml/outline` of the server (`VSCODE-F-5`), instead of the generic outline of LSP4E.
+**Problem.** The outline of LSP4E only has the kinds of the protocol: a model slot, a role and a computed property look alike.
+
+**Decided with the user (2026-12-23).** In the Outline view of Eclipse, for FML files only, rather than in a view of its own as in VS Code
+(`VSCODE-F-5`). A selection goes to the declaration; the tree follows the caret, unless "Link with Editor" is off.
+
+**Done (2026-12-23).** `FMLEditor` extends the generic editor of Eclipse and gives `FMLOutlinePage` to the Outline view. The page asks the
+server for `fml/outline` (interface `FMLServer`) after each analysis, seen by the diagnostics the server publishes. The 62 icons are those of the
+VS Code extension, written in both repositories by its `scripts/MakeFMLIcons.java`.
+- The tree is all open at first; what the user closed stays closed, also when the caret is in it (the closed node is then selected). A
+  renamed concept is another node: it opens again.
+- While the text does not parse, the last tree stays, its places following the text. A file renamed so that it is no unit any more has no tree.
+- "Link with Editor" is one setting for all the editors, on by default.
+
+**Limits.** The objects of a technology (a JSON model slot...) have the generic icons: theirs are in the user interface modules of the adapters.
+`Ctrl+O` and "Open With > Generic Code Editor" show the outline of LSP4E. The view is empty, without a message, until the first analysis.
+The generic editor is a class internal to Eclipse, now extended and no longer only named: if a later Eclipse moves it, the plug-in must be built again.

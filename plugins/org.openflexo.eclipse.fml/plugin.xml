@@ -10,10 +10,10 @@
   </extension>
 
   <extension point="org.eclipse.ui.editors">
-    <!-- The generic editor itself, under our name: what LSP4E and TM4E bring goes by content type. Its class is internal to Eclipse.
+    <!-- The generic editor, under our name and with our outline: what LSP4E and TM4E bring goes by content type.
          Its icon is the one Eclipse shows for the files, in the explorers -->
     <editor id="org.openflexo.eclipse.fml.editor" name="FML Editor" icon="icons/fml.png" default="true"
-        class="org.eclipse.ui.genericeditor/org.eclipse.ui.internal.genericeditor.ExtensionBasedTextEditor"
+        class="org.openflexo.eclipse.fml.FMLEditor"
         contributorClass="org.eclipse.ui.editors/org.eclipse.ui.editors.text.TextEditorActionContributor">
       <contentTypeBinding contentTypeId="org.openflexo.eclipse.fml.contentType"/>
     </editor>
@@ -32,6 +32,7 @@
   <extension point="org.eclipse.lsp4e.languageServer">
     <server id="org.openflexo.eclipse.fml.server" label="FML language server"
         class="org.openflexo.eclipse.fml.FMLLanguageServerConnection" singleton="true"
+        serverInterface="org.openflexo.eclipse.fml.FMLServer"
         lastDocumentDisconnectedTimeout="3600"/>
     <contentTypeMapping id="org.openflexo.eclipse.fml.server" languageId="fml"
         contentType="org.openflexo.eclipse.fml.contentType"/>

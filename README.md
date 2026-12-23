@@ -6,7 +6,8 @@ FML language server (`fml-lsp` of openflexo-core) through LSP4E, and coloured by
 ## What it gives
 
 Diagnostics, completion and the other features of the server for the units `Foo.fml/Foo.fml` of the projects of the workspace,
-and syntax colouring. The server is embedded and runs on the Java that runs Eclipse. It stays one hour after the last FML file is closed,
+and syntax colouring. The Outline view shows the objects of the unit with the icons of OpenFlexo; a selection goes to the declaration, and the
+tree follows the caret (button "Link with Editor"). The server is embedded and runs on the Java that runs Eclipse. It stays one hour after the last FML file is closed,
 since it loads the whole workspace when it starts (several seconds on a large one). The open file is analysed first, after a few seconds;
 until then, completion proposes what the text allows.
 

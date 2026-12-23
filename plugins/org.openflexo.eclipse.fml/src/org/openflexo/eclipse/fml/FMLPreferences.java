@@ -19,6 +19,9 @@ public final class FMLPreferences {
 	/** Folders of bundles of technology adapters built locally (bundle.json and lib/), separated as a path */
 	static final String ADAPTER_FOLDERS = "adapterFolders";
 
+	/** Whether the Outline view selects the object of the caret (a button of the view) */
+	static final String LINK_OUTLINE = "linkOutline";
+
 	private static ScopedPreferenceStore store;
 
 	static synchronized IPreferenceStore store() {

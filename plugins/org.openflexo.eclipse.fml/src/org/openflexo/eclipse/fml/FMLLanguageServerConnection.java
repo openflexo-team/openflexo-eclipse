@@ -2,6 +2,7 @@ package org.openflexo.eclipse.fml;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URI;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
@@ -9,6 +10,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import org.eclipse.core.resources.IResourceChangeEvent;
@@ -17,6 +21,10 @@ import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.ILog;
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.lsp4e.server.ProcessStreamConnectionProvider;
+import org.eclipse.lsp4j.PublishDiagnosticsParams;
+import org.eclipse.lsp4j.jsonrpc.messages.Message;
+import org.eclipse.lsp4j.jsonrpc.messages.NotificationMessage;
+import org.eclipse.lsp4j.services.LanguageServer;
 import org.openflexo.eclipse.fml.ServerClasspath.Distribution;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.FrameworkUtil;
@@ -28,7 +36,27 @@ import org.osgi.framework.FrameworkUtil;
  */
 public class FMLLanguageServerConnection extends ProcessStreamConnectionProvider {
 
+	/** Told the units the server has analysed, by their address, in the thread of the connection */
+	private static final Set<Consumer<URI>> ANALYSIS_LISTENERS = new CopyOnWriteArraySet<>();
+
 	private final FMLFileChanges fileChanges = new FMLFileChanges();
+
+	static void addAnalysisListener(Consumer<URI> listener) {
+		ANALYSIS_LISTENERS.add(listener);
+	}
+
+	static void removeAnalysisListener(Consumer<URI> listener) {
+		ANALYSIS_LISTENERS.remove(listener);
+	}
+
+	/** The server publishes the diagnostics of a unit after each analysis, also when there is none */
+	@Override
+	public void handleMessage(Message message, LanguageServer server, URI root) {
+		if (message instanceof NotificationMessage notification && notification.getParams() instanceof PublishDiagnosticsParams analysis) {
+			URI uri = URI.create(analysis.getUri());
+			ANALYSIS_LISTENERS.forEach(listener -> listener.accept(uri));
+		}
+	}
 
 	@Override
 	public void start() throws IOException {

@@ -135,7 +135,7 @@ public class TestFMLEditor {
 	}
 
 	/** Of an image as drawn, not of its file: the system may change the colours */
-	private static int[] pixels(Image image) {
+	static int[] pixels(Image image) {
 		ImageData data = image.getImageData();
 		int[] pixels = new int[data.width * data.height];
 		for (int i = 0; i < pixels.length; i++) {
@@ -213,7 +213,7 @@ public class TestFMLEditor {
 		waitFor("the unresolved type of the renamed concept", () -> hasMarker(a, "should have a type"));
 	}
 
-	private static IFile createUnit(String projectName, String name, String text) throws Exception {
+	static IFile createUnit(String projectName, String name, String text) throws Exception {
 		IProject project = ResourcesPlugin.getWorkspace().getRoot().getProject(projectName);
 		if (!project.exists()) {
 			project.create(null);
@@ -245,7 +245,7 @@ public class TestFMLEditor {
 		}
 	}
 
-	private static void pause(long milliseconds) {
+	static void pause(long milliseconds) {
 		long end = System.currentTimeMillis() + milliseconds;
 		waitFor("the end of a pause", () -> System.currentTimeMillis() > end);
 	}
