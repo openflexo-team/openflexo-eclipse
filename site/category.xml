@@ -3,5 +3,17 @@
   <feature id="org.openflexo.eclipse.fml.feature" version="0.0.0">
     <category name="openflexo"/>
   </feature>
+  <feature id="org.openflexo.eclipse.fml.json.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <feature id="org.openflexo.eclipse.fml.csv.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <feature id="org.openflexo.eclipse.fml.docx.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <feature id="org.openflexo.eclipse.fml.owl.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
   <category-def name="openflexo" label="OpenFlexo"/>
 </site>

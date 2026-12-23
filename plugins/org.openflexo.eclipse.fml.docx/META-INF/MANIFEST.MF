@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: FML DocX (OpenFlexo)
+Bundle-SymbolicName: org.openflexo.eclipse.fml.docx;singleton:=true
+Bundle-Version: 3.0.0.qualifier
+Bundle-Vendor: OpenFlexo
+Automatic-Module-Name: org.openflexo.eclipse.fml.docx
+Require-Bundle: org.openflexo.eclipse.fml
+Eclipse-BundleShape: dir

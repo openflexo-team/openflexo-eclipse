@@ -16,6 +16,14 @@
   <modules>
     <module>plugins/org.openflexo.eclipse.fml</module>
     <module>features/org.openflexo.eclipse.fml.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.json</module>
+    <module>features/org.openflexo.eclipse.fml.json.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.csv</module>
+    <module>features/org.openflexo.eclipse.fml.csv.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.docx</module>
+    <module>features/org.openflexo.eclipse.fml.docx.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.owl</module>
+    <module>features/org.openflexo.eclipse.fml.owl.feature</module>
     <module>site</module>
     <module>tests/org.openflexo.eclipse.fml.tests</module>
   </modules>

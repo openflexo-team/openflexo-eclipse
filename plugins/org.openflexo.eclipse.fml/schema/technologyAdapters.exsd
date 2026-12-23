@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<schema targetNamespace="org.openflexo.eclipse.fml" xmlns="http://www.w3.org/2001/XMLSchema">
+  <annotation>
+    <appinfo>
+      <meta.schema plugin="org.openflexo.eclipse.fml" id="technologyAdapters" name="FML technology adapters"/>
+    </appinfo>
+    <documentation>A technology adapter that the FML language server supports: its jars are added to the classpath of the server.</documentation>
+  </annotation>
+  <element name="extension">
+    <complexType>
+      <sequence>
+        <element ref="adapter" minOccurs="1" maxOccurs="unbounded"/>
+      </sequence>
+      <attribute name="point" type="string" use="required"/>
+      <attribute name="id" type="string"/>
+      <attribute name="name" type="string"/>
+    </complexType>
+  </element>
+  <element name="adapter">
+    <complexType>
+      <attribute name="bundle" type="string" use="required">
+        <annotation>
+          <documentation>Folder of the plug-in that holds the lsp-bundle of the adapter: bundle.json and lib/. The plug-in must be installed as a folder (Eclipse-BundleShape: dir).</documentation>
+        </annotation>
+      </attribute>
+    </complexType>
+  </element>
+</schema>

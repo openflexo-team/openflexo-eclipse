@@ -20,3 +20,4 @@ Require-Bundle: org.eclipse.core.runtime,
  org.eclipse.tm4e.registry,
  org.eclipse.tm4e.languageconfiguration
 Eclipse-BundleShape: dir
+Export-Package: org.openflexo.eclipse.fml;x-friends:="org.openflexo.eclipse.fml.tests"

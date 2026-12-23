@@ -55,10 +55,20 @@ grammar with another colour in VS Code must be added to both files.
 
 ## Technology adapters
 
-### ECLIPSE-F-2 — One feature per technology adapter  ·  `TODO`
+### ECLIPSE-F-2 — One feature per technology adapter  ·  `DONE`
 
-The adapter features carry the `lsp-bundle` of their adapter and declare it through an extension point of the main plug-in,
-which adds the jars to the classpath of the server; a preference adds folders of bundles built locally.
+**Done (2026-12-23).** Features **FML JSON**, **FML CSV**, **FML DocX** and **FML OWL**, as the VS Code extensions (`VSCODE-F-1`). Each has one
+plug-in without code, holding the `lsp-bundle` of its adapter (`BUILD-F-10`) and declaring it through the extension point
+`org.openflexo.eclipse.fml.technologyAdapters` of the main plug-in. The jars go to the classpath of the server with the rules of VS Code:
+the server first, a library brought by several adapters once, in its highest version. Differences of versions are written in the Error Log.
+
+A preference gives folders of bundles built locally: they replace the one of the installed adapter of the same name. The preference page
+shows the adapters in use.
+
+**Verified.** In a real Eclipse, a unit that uses the four adapters shows no error but the one put in it; with an adapter that is not
+installed, that one is reported. `BillOfMaterials` of `mom-challenge` goes from 30 diagnostics to none, in 2.9 s either way.
+
+**To add an adapter.** Copy a plug-in and a feature of an adapter, then add them to `pom.xml`, `site/category.xml` and `scripts/prepare.sh`.
 
 ## Build and delivery
 

@@ -16,6 +16,8 @@ public final class FMLPreferences {
 	static final String VM_ARGUMENTS = "vmArguments";
 	/** Folder of a server built locally (lib/ and fml-lsp.json); empty: the embedded one */
 	static final String SERVER_FOLDER = "serverFolder";
+	/** Folders of bundles of technology adapters built locally (bundle.json and lib/), separated as a path */
+	static final String ADAPTER_FOLDERS = "adapterFolders";
 
 	private static ScopedPreferenceStore store;
 

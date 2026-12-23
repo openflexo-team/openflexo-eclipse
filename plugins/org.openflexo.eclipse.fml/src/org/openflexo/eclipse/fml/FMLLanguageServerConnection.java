@@ -2,32 +2,29 @@ package org.openflexo.eclipse.fml;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.Reader;
 import java.net.URL;
 import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import org.eclipse.core.resources.IResourceChangeEvent;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.FileLocator;
+import org.eclipse.core.runtime.ILog;
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.lsp4e.server.ProcessStreamConnectionProvider;
+import org.openflexo.eclipse.fml.ServerClasspath.Distribution;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.FrameworkUtil;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-
 /**
  * Starts the FML language server over its standard streams: the one embedded in this plug-in (server/, the distribution of fml-lsp) or
- * the local one of the preferences, with the Java of the preferences, by default the one that runs Eclipse.
+ * the local one of the preferences, with the Java of the preferences, by default the one that runs Eclipse. The technology
+ * adapters are those of {@link TechnologyAdapters}.
  */
 public class FMLLanguageServerConnection extends ProcessStreamConnectionProvider {
 
@@ -37,28 +34,25 @@ public class FMLLanguageServerConnection extends ProcessStreamConnectionProvider
 	public void start() throws IOException {
 		Bundle bundle = FrameworkUtil.getBundle(FMLLanguageServerConnection.class);
 		Path server = serverFolder(bundle);
-		List<String> jars;
-		try (Stream<Path> files = Files.list(server.resolve("lib"))) {
-			jars = files.map(Path::toString).filter(name -> name.endsWith(".jar")).sorted().collect(Collectors.toList());
-		}
+		// The main class, the options of the JVM and the jars are those of the manifests of the server and of the adapters
+		Distribution distribution = ServerClasspath.read(server, "fml-lsp.json");
+		Collection<Distribution> adapters = TechnologyAdapters.find();
+		ServerClasspath classpath = new ServerClasspath(distribution, adapters);
+		ILog log = Platform.getLog(FMLLanguageServerConnection.class);
+		log.info("FML language server " + distribution.version() + ", technology adapters: " + (adapters.isEmpty() ? "FML and FML-RT only"
+				: adapters.stream().map(a -> a.name() + " " + a.version() + " (" + a.folder() + ")").collect(Collectors.joining(", "))));
+		classpath.warnings().forEach(log::warn);
 
-		// The main class and the options of the JVM are those of the manifest of the distribution
-		JsonObject manifest;
-		try (Reader reader = Files.newBufferedReader(server.resolve("fml-lsp.json"), StandardCharsets.UTF_8)) {
-			manifest = JsonParser.parseReader(reader).getAsJsonObject();
-		}
 		List<String> lines = new ArrayList<>();
-		for (JsonElement option : manifest.getAsJsonArray("jvmOptions")) {
-			lines.add(quote(option.getAsString()));
-		}
+		classpath.jvmOptions().forEach(option -> lines.add(quote(option)));
 		for (String option : FMLPreferences.get(FMLPreferences.VM_ARGUMENTS).split("\\s+")) {
 			if (!option.isEmpty()) {
 				lines.add(quote(option));
 			}
 		}
 		lines.add("-cp");
-		lines.add(quote(String.join(File.pathSeparator, jars)));
-		lines.add(manifest.get("mainClass").getAsString());
+		lines.add(quote(classpath.jars().stream().map(jar -> jar.path().toString()).collect(Collectors.joining(File.pathSeparator))));
+		lines.add(distribution.mainClass());
 
 		// The classpath goes through a Java argument file: it can exceed the length of a Windows command line
 		Path arguments = Platform.getStateLocation(bundle).toFile().toPath().resolve("fml-lsp.args");

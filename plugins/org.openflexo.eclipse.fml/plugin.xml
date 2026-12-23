@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?eclipse version="3.4"?>
 <plugin>
+  <!-- A plug-in gives there the bundle of a technology adapter -->
+  <extension-point id="technologyAdapters" name="FML technology adapters" schema="schema/technologyAdapters.exsd"/>
+
   <extension point="org.eclipse.core.contenttype.contentTypes">
     <content-type id="org.openflexo.eclipse.fml.contentType" name="FML" base-type="org.eclipse.core.runtime.text"
         file-extensions="fml" priority="normal"/>
@@ -11,7 +14,7 @@
          Its icon is the one Eclipse shows for the files, in the explorers -->
     <editor id="org.openflexo.eclipse.fml.editor" name="FML Editor" icon="icons/fml.png" default="true"
         class="org.eclipse.ui.genericeditor/org.eclipse.ui.internal.genericeditor.ExtensionBasedTextEditor"
-        contributorClass="org.eclipse.ui.editors.text.TextEditorActionContributor">
+        contributorClass="org.eclipse.ui.editors/org.eclipse.ui.editors.text.TextEditorActionContributor">
       <contentTypeBinding contentTypeId="org.openflexo.eclipse.fml.contentType"/>
     </editor>
   </extension>

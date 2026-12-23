@@ -71,3 +71,5 @@ Thumbs.db
 # Filled by scripts/prepare.sh: the server, its grammar and editing rules
 plugins/org.openflexo.eclipse.fml/server/
 plugins/org.openflexo.eclipse.fml/syntaxes/
+# and the bundle of each technology adapter
+plugins/org.openflexo.eclipse.fml.*/bundle/

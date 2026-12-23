@@ -15,20 +15,26 @@ until then, completion proposes what the text allows.
 The Eclipse must already hold LSP4E and TM4E, as the packages for Java and for modeling do.
 
 1. `Help > Install New Software... > Add... > Archive...`, choose `site/target/org.openflexo.eclipse.site-<version>.zip`.
-2. Check **FML (OpenFlexo)**.
+2. Check **FML (OpenFlexo)**, and the adapters of the technologies your units use: **FML JSON**, **FML CSV**, **FML DocX**, **FML OWL**.
 3. **Uncheck "Contact all update sites during install to find required software"** (bottom of the dialog).
-4. On the next page, **Install Details**, only FML (OpenFlexo) must be listed. If other items are installed or updated, cancel.
+4. On the next page, **Install Details**, only the items you checked must be listed. If other items are installed or updated, cancel.
 
 **Why.** With all sites contacted, p2 may take newer versions of parts of the platform from the sites the Eclipse knows (for
 instance those of the next release), and leave an Eclipse that does not start: this happened with a 2026-09 whose sites included
-2026-12. With the site of this plug-in alone, the install adds one bundle and changes nothing else.
+2026-12. With the site of this plug-in alone, the install adds one bundle per item and changes nothing else.
+
+## Technology adapters
+
+Without the adapter of a technology, the units that use it are reported with errors ("its technology adapter is not available"). An
+adapter is added or removed by installing or uninstalling its feature. `Preferences > FML (OpenFlexo)` shows those in use; it also takes
+the folders of adapters built locally (the unzipped `lsp-bundle` of an adapter, with its `bundle.json`).
 
 ## Settings
 
 A file last opened with "Open With > Generic Code Editor", or whose tab was left open by an earlier version, stays in that editor: choose
 `Open With > FML Editor` once.
 
-`Preferences > FML (OpenFlexo)`: the Java of the server, the options of its JVM, a server built locally. `Project > Restart the FML
+`Preferences > FML (OpenFlexo)`: the Java of the server, the options of its JVM, a server and technology adapters built locally. `Project > Restart the FML
 language server` restarts it.
 
 The colours are those of VS Code (Light+, or Dark+ when Eclipse is dark), for FML only: themes **FML Light** and **FML Dark**. Another
@@ -36,7 +42,6 @@ theme is chosen by a right click in the editor, `Switch to Theme...`, or in `Pre
 
 ## Current limits (`ECLIPSE-F-1`)
 
-- FML and FML-RT only: no technology adapter yet (`ECLIPSE-F-2`).
 - A change made outside Eclipse (git, another program) is seen once the workspace is refreshed.
 
 ## Building
@@ -44,5 +49,6 @@ theme is chosen by a right click in the editor, `Switch to Theme...`, or in `Pre
 A Java 21 and Maven 3.9.9 or later (Tycho). The server is taken from a local build of the workspace:
 
     ./gradlew :openflexo-core:fml-lsp:installDist     # from openflexo-dev
-    scripts/prepare.sh                                # server, grammar and editing rules into the plug-in
+    ./gradlew :openflexo-json:json-ta:lspBundle       # the same for csv, docx and owl
+    scripts/prepare.sh                                # server, grammar, editing rules and adapters into the plug-ins
     mvn verify                                        # update site in site/target, and a test in a real Eclipse (needs a display)

@@ -7,6 +7,10 @@ Bundle-Vendor: OpenFlexo
 Automatic-Module-Name: org.openflexo.eclipse.fml.tests
 Bundle-RequiredExecutionEnvironment: JavaSE-17
 Require-Bundle: org.openflexo.eclipse.fml,
+ org.openflexo.eclipse.fml.json,
+ org.openflexo.eclipse.fml.csv,
+ org.openflexo.eclipse.fml.docx,
+ org.openflexo.eclipse.fml.owl,
  org.eclipse.core.runtime,
  org.eclipse.core.resources,
  org.eclipse.ui,

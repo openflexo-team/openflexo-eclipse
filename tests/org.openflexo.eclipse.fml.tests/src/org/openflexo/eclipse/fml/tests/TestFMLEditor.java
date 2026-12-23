@@ -69,6 +69,9 @@ public class TestFMLEditor {
 		IEditorPart editor = IDE.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
 		assertEquals(EDITOR_ID, editor.getSite().getId());
 		assertEquals("FML Editor", editor.getSite().getRegisteredName());
+		// What links the menus and the toolbar to the editor: Eclipse only logs that it cannot be loaded
+		assertEquals("org.eclipse.ui.editors.text.TextEditorActionContributor",
+				editor.getEditorSite().getActionBarContributor().getClass().getName());
 		// The FML icon on the tab, and on the file as the explorers ask for it
 		assertArrayEquals(pixels(icon("fml.png").createImage()), pixels(editor.getTitleImage()));
 		assertArrayEquals(pixels(icon("fml.png").createImage()), pixels(file.getAdapter(IWorkbenchAdapter.class).getImageDescriptor(file).createImage()));
@@ -204,7 +207,7 @@ public class TestFMLEditor {
 		}
 	}
 
-	private static java.util.List<Integer> errorLines(IFile file) {
+	static java.util.List<Integer> errorLines(IFile file) {
 		try {
 			return Arrays.stream(file.findMarkers(IMarker.PROBLEM, true, IResource.DEPTH_ZERO))
 					.filter(m -> m.getAttribute(IMarker.SEVERITY, -1) == IMarker.SEVERITY_ERROR)
@@ -220,7 +223,7 @@ public class TestFMLEditor {
 	}
 
 	/** Runs the user interface until the condition holds */
-	private static void waitFor(String what, BooleanSupplier condition) {
+	static void waitFor(String what, BooleanSupplier condition) {
 		long end = System.currentTimeMillis() + 90_000;
 		Display display = Display.getCurrent();
 		while (!condition.getAsBoolean()) {
