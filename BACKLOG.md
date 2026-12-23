@@ -11,7 +11,9 @@ Status legend: `TODO` · `IN PROGRESS` · `BLOCKED` · `NOT REPRODUCED` · `DONE
 
 ## Editor
 
-### ECLIPSE-F-1 — FML in Eclipse: editor backed by the FML language server  ·  `IN PROGRESS`
+### ECLIPSE-F-1 — FML in Eclipse: editor backed by the FML language server  ·  `DONE`
+
+**GitHub:** [openflexo-team/openflexo-eclipse#2](https://github.com/openflexo-team/openflexo-eclipse/issues/2)
 
 **Problem (2026-12-22).** VS Code has an extension for FML (openflexo-vscode), Eclipse has nothing.
 
@@ -27,14 +29,19 @@ Status legend: `TODO` · `IN PROGRESS` · `BLOCKED` · `NOT REPRODUCED` · `DONE
 
 **Progress (2026-12-22).** Phases 1 and 2 built: update site and tests in a real Eclipse (diagnostics, colouring, completion, a
 project created while the server runs and a unit created in it, then changed without its editor), preference page, restart command. The plug-in sends
-`workspace/didChangeWatchedFiles` from the resource changes, LSP4E refusing the dynamic registration of the server. Left: a try by the
-user; the preference page and the restart command have no test.
+`workspace/didChangeWatchedFiles` from the resource changes, LSP4E refusing the dynamic registration of the server.
 
 **Acceptance criteria.** With the plug-in installed, opening `Foo.fml/Foo.fml` of a project shows its colouring, the
 diagnostics of the server and its completion; a preference page sets the Java, the options of the JVM and a local server; a
 command restarts the server.
 
+**Resolution (2026-12-23).** The five phases are done, and the plug-in is used by the user in an Eclipse 2026-09: diagnostics, completion,
+colouring, adapters, outline, preference page. It is published on downloads.openflexo.org (`ECLIPSE-F-3`). The restart of the server is tested with
+the outline (`TestFMLOutline`); the preference page has no test.
+
 ### ECLIPSE-F-5 — An editor named "FML Editor"  ·  `DONE`
+
+**GitHub:** [openflexo-team/openflexo-eclipse#6](https://github.com/openflexo-team/openflexo-eclipse/issues/6)
 
 **Problem.** A FML file opened in the editor of Eclipse named "Generic Code Editor", with its icon: nothing said it is FML.
 
@@ -47,6 +54,8 @@ open. The test of the editor shows it. "Open With > Generic Code Editor" stays a
 
 ### ECLIPSE-F-6 — FML in the colours of VS Code  ·  `DONE`
 
+**GitHub:** [openflexo-team/openflexo-eclipse#7](https://github.com/openflexo-team/openflexo-eclipse/issues/7)
+
 **Problem.** The default theme of TM4E (Solarized Light) gives FML other colours than VS Code.
 
 **Done (2026-12-23).** The plug-in brings two TM4E themes, `themes/fml-light.css` and `themes/fml-dark.css`, with the colours of Light+ and
@@ -56,6 +65,8 @@ grammar with another colour in VS Code must be added to both files.
 ## Technology adapters
 
 ### ECLIPSE-F-2 — One feature per technology adapter  ·  `DONE`
+
+**GitHub:** [openflexo-team/openflexo-eclipse#3](https://github.com/openflexo-team/openflexo-eclipse/issues/3)
 
 **Done (2026-12-23).** Features **FML JSON**, **FML CSV**, **FML DocX** and **FML OWL**, as the VS Code extensions (`VSCODE-F-1`). Each has one
 plug-in without code, holding the `lsp-bundle` of its adapter (`BUILD-F-10`) and declaring it through the extension point
@@ -73,6 +84,8 @@ installed, that one is reported. `BillOfMaterials` of `mom-challenge` goes from 
 ## Build and delivery
 
 ### ECLIPSE-F-3 — Jenkins job and publication of the update site  ·  `DONE`
+
+**GitHub:** [openflexo-team/openflexo-eclipse#4](https://github.com/openflexo-team/openflexo-eclipse/issues/4)
 
 Build and test on Jenkins, publication of the update site on downloads.openflexo.org. The download page must give the install steps
 of the README: with "Contact all update sites" checked, p2 upgraded the platform of a user's Eclipse, which no longer started
@@ -99,6 +112,8 @@ server gives the install steps (`WEB-F-23`).
 ## Views
 
 ### ECLIPSE-F-4 — The outline of a unit with the natures and the icons of OpenFlexo  ·  `DONE`
+
+**GitHub:** [openflexo-team/openflexo-eclipse#5](https://github.com/openflexo-team/openflexo-eclipse/issues/5)
 
 **Problem.** The outline of LSP4E only has the kinds of the protocol: a model slot, a role and a computed property look alike.
 

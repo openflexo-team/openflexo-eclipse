@@ -4,6 +4,8 @@
 
 ### ECLIPSE-D-1 — The menus and the toolbar are not linked to the FML Editor  ·  `DONE`
 
+**GitHub:** [openflexo-team/openflexo-eclipse#1](https://github.com/openflexo-team/openflexo-eclipse/issues/1)
+
 **Symptom.** With the first version of the FML Editor (`ECLIPSE-F-5`, 2026-12-23), the Error Log says "Unable to create editor contributor:
 org.openflexo.eclipse.fml.editor": the entries that Eclipse gives to a text editor in its menus and toolbar are missing.
 
