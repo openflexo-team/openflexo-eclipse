@@ -102,6 +102,34 @@ public class TestFMLEditor {
 		assertTrue(document.get().startsWith("@URI"));
 	}
 
+	/** The keywords of FML in the qualified name of an import are names, and the annotations have a colour of their own */
+	@Test
+	public void namesOfImportsAreNotColoured() throws Exception {
+		String text = "import org.openflexo.ta.json.model.JSONDocument;\nuse org.openflexo.model.in.Slot as S;\n\n@Version(\"0.1\")\nmodel Colours {\n}\n";
+		IFile file = createUnit("colours", "Colours", text);
+		IEditorPart editor = IDE.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
+		ITextViewer viewer = editor.getAdapter(ITextViewer.class);
+		waitFor("the colouring", () -> colour(viewer, text.lastIndexOf("model")) != null
+				&& !colour(viewer, text.lastIndexOf("model")).equals(colour(viewer, text.indexOf("Colours"))));
+
+		RGB keyword = colour(viewer, text.lastIndexOf("model"));
+		RGB name = colour(viewer, text.indexOf("Colours"));
+		assertEquals(keyword, colour(viewer, text.indexOf("import")));
+		assertEquals(keyword, colour(viewer, text.indexOf("use ")));
+		assertEquals(keyword, colour(viewer, text.indexOf("as S")));
+		assertEquals(name, colour(viewer, text.indexOf("model.JSON")));
+		assertEquals(name, colour(viewer, text.indexOf("model.in")));
+		assertEquals(name, colour(viewer, text.indexOf("in.Slot")));
+		RGB annotation = colour(viewer, text.indexOf("@Version"));
+		assertNotEquals(keyword, annotation);
+		assertNotEquals(name, annotation);
+	}
+
+	private static RGB colour(ITextViewer viewer, int offset) {
+		StyleRange style = viewer.getTextWidget().getStyleRangeAtOffset(offset);
+		return style == null || style.foreground == null ? viewer.getTextWidget().getForeground().getRGB() : style.foreground.getRGB();
+	}
+
 	private static ImageDescriptor icon(String name) {
 		return ImageDescriptor.createFromURL(Platform.getBundle("org.openflexo.eclipse.fml").getEntry("icons/" + name));
 	}
@@ -137,11 +165,11 @@ public class TestFMLEditor {
 	@Test
 	public void coloursAreThoseOfVSCode() {
 		String[] scopes = { "keyword.other.fml", "storage.type.primitive.fml", "string.quoted.double.fml", "constant.character.escape.fml",
-				"comment.block.fml", "constant.numeric.fml", "constant.language.fml" };
+				"comment.block.fml", "constant.numeric.fml", "constant.language.fml", "entity.name.function.decorator.fml" };
 		RGB[] light = { new RGB(0, 0, 255), new RGB(0, 0, 255), new RGB(163, 21, 21), new RGB(238, 0, 0), new RGB(0, 128, 0),
-				new RGB(9, 134, 88), new RGB(0, 0, 255) };
+				new RGB(9, 134, 88), new RGB(0, 0, 255), new RGB(121, 94, 38) };
 		RGB[] dark = { new RGB(86, 156, 214), new RGB(86, 156, 214), new RGB(206, 145, 120), new RGB(215, 186, 125),
-				new RGB(106, 153, 85), new RGB(181, 206, 168), new RGB(86, 156, 214) };
+				new RGB(106, 153, 85), new RGB(181, 206, 168), new RGB(86, 156, 214), new RGB(220, 220, 170) };
 		IThemeManager themes = TMUIPlugin.getThemeManager();
 		for (int i = 0; i < scopes.length; i++) {
 			assertEquals(scopes[i], light[i], colour(themes.getThemeForScope("source.fml", false), scopes[i]));

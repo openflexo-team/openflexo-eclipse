@@ -2,6 +2,7 @@
 .comment { color: #6A9955; }
 .keyword { color: #569CD6; }
 .storage { color: #569CD6; }
+.entity.name.function.decorator { color: #DCDCAA; }
 .constant.language { color: #569CD6; }
 .constant.numeric { color: #B5CEA8; }
 .constant.character.escape { color: #D7BA7D; }
