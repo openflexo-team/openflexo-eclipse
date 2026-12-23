@@ -5,9 +5,12 @@ import java.io.IOException;
 import java.net.URL;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.IConfigurationElement;
@@ -29,13 +32,11 @@ public final class TechnologyAdapters {
 	/** @return the bundles by adapter; one that cannot be read is left out, with a warning in the log */
 	public static Collection<Distribution> find() {
 		Map<String, Distribution> adapters = new LinkedHashMap<>();
-		for (String folder : FMLPreferences.get(FMLPreferences.ADAPTER_FOLDERS).split(File.pathSeparator)) {
-			if (!folder.isBlank()) {
-				try {
-					add(adapters, Path.of(folder.trim()));
-				} catch (IOException | InvalidPathException e) {
-					LOG.warn("The technology adapter of the folder " + folder + " is ignored: " + e.getMessage());
-				}
+		for (String folder : localFolders()) {
+			try {
+				add(adapters, Path.of(folder));
+			} catch (IOException | InvalidPathException e) {
+				LOG.warn("The technology adapter of the folder " + folder + " is ignored: " + e.getMessage());
 			}
 		}
 		for (IConfigurationElement element : Platform.getExtensionRegistry().getConfigurationElementsFor(EXTENSION_POINT)) {
@@ -52,6 +53,16 @@ public final class TechnologyAdapters {
 			}
 		}
 		return adapters.values();
+	}
+
+	/** @return true when the adapter comes from a folder of the preferences, not from a plug-in */
+	static boolean isLocal(Distribution adapter) {
+		return localFolders().contains(adapter.folder().toString());
+	}
+
+	private static List<String> localFolders() {
+		return Arrays.stream(FMLPreferences.get(FMLPreferences.ADAPTER_FOLDERS).split(File.pathSeparator)).map(String::trim)
+				.filter(folder -> !folder.isEmpty()).collect(Collectors.toList());
 	}
 
 	private static void add(Map<String, Distribution> adapters, Path folder) throws IOException {

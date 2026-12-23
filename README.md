@@ -26,8 +26,8 @@ instance those of the next release), and leave an Eclipse that does not start: t
 ## Technology adapters
 
 Without the adapter of a technology, the units that use it are reported with errors ("its technology adapter is not available"). An
-adapter is added or removed by installing or uninstalling its feature. `Preferences > FML (OpenFlexo)` shows those in use; it also takes
-the folders of adapters built locally (the unzipped `lsp-bundle` of an adapter, with its `bundle.json`).
+adapter is added or removed by installing or uninstalling its feature. `Preferences > FML (OpenFlexo)` shows those in use; its group
+"Development of OpenFlexo", empty in normal use, takes the folders of adapters built locally (the unzipped `lsp-bundle` of an adapter, with its `bundle.json`).
 
 ## Settings
 

@@ -1,12 +1,14 @@
 package org.openflexo.eclipse.fml.tests;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
@@ -17,7 +19,18 @@ import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.core.runtime.preferences.InstanceScope;
+import org.eclipse.jface.preference.IPreferencePage;
+import org.eclipse.jface.preference.PreferenceDialog;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.GC;
+import org.eclipse.swt.graphics.Image;
+import org.eclipse.swt.graphics.ImageData;
+import org.eclipse.swt.graphics.ImageLoader;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Table;
 import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.dialogs.PreferencesUtil;
 import org.eclipse.ui.ide.IDE;
 import org.junit.Test;
 import org.openflexo.eclipse.fml.TechnologyAdapters;
@@ -84,12 +97,53 @@ public class TestTechnologyAdapters {
 		preferences.put("adapterFolders", local + File.pathSeparator + local.resolve("not-there"));
 		try {
 			assertEquals(Set.of("json-ta local", "csv-ta 3.0", "docx-ta 3.0", "owl-ta 3.0"), adapters());
+			Set<String> origins = preferencePageRows();
+			assertTrue(origins.toString(), origins.contains("json-ta|Local: " + local));
+			assertTrue(origins.toString(), origins.contains("owl-ta|Installed"));
 		} finally {
 			preferences.remove("adapterFolders");
 			Files.delete(local.resolve("lib/json.jar"));
 			Files.delete(local.resolve("lib"));
 			Files.delete(local.resolve("bundle.json"));
 			Files.delete(local);
+		}
+	}
+
+	/** The preference page as the user opens it; its picture is written in the temporary folder, to look at */
+	private static Set<String> preferencePageRows() {
+		PreferenceDialog dialog = PreferencesUtil.createPreferenceDialogOn(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell(),
+				"org.openflexo.eclipse.fml.preferences", null, null);
+		dialog.setBlockOnOpen(false);
+		dialog.open();
+		try {
+			Control page = ((IPreferencePage) dialog.getSelectedPage()).getControl();
+			long end = System.currentTimeMillis() + 500;
+			while (System.currentTimeMillis() < end) {
+				page.getDisplay().readAndDispatch();
+			}
+			Image image = new Image(page.getDisplay(), page.getSize().x, page.getSize().y);
+			GC gc = new GC(image);
+			page.print(gc);
+			gc.dispose();
+			ImageLoader loader = new ImageLoader();
+			loader.data = new ImageData[] { image.getImageData() };
+			loader.save(new File(System.getProperty("java.io.tmpdir"), "fml-preferences.png").getPath(), SWT.IMAGE_PNG);
+			image.dispose();
+			Set<String> rows = new TreeSet<>();
+			collect((Composite) page.getParent(), rows);
+			return rows;
+		} finally {
+			dialog.close();
+		}
+	}
+
+	private static void collect(Composite parent, Set<String> rows) {
+		for (Control child : parent.getChildren()) {
+			if (child instanceof Table table) {
+				Arrays.stream(table.getItems()).forEach(item -> rows.add(item.getText(0) + "|" + item.getText(2)));
+			} else if (child instanceof Composite composite) {
+				collect(composite, rows);
+			}
 		}
 	}
 

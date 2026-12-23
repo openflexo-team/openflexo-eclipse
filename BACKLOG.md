@@ -63,7 +63,7 @@ plug-in without code, holding the `lsp-bundle` of its adapter (`BUILD-F-10`) and
 the server first, a library brought by several adapters once, in its highest version. Differences of versions are written in the Error Log.
 
 A preference gives folders of bundles built locally: they replace the one of the installed adapter of the same name. The preference page
-shows the adapters in use.
+shows the adapters in use, with their version and origin; what serves to develop OpenFlexo is in a group of its own.
 
 **Verified.** In a real Eclipse, a unit that uses the four adapters shows no error but the one put in it; with an adapter that is not
 installed, that one is reported. `BillOfMaterials` of `mom-challenge` goes from 30 diagnostics to none, in 2.9 s either way.
