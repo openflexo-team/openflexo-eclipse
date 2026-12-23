@@ -89,8 +89,11 @@ features of the prepared site.
 
 **Progress (2026-12-23).** The job is created (view 3.0) and started by the adapters. Build #1 stopped at once: the agent has no `curl` and no
 JDK 21 in `/usr/lib/jvm`; the downloads are now done by the Java 17 of the job (`scripts/Download.java`). The same script, run locally with the
-server and the adapters published by that cascade, passes. Left: a green build, a first publication, the entry of the home page of the
-download server.
+server and the adapters published by that cascade, passes.
+
+**First publication (2026-12-23).** Build #2 is green (12 tests under Linux). Build #3 published `3.0.0.202612231133`; the main feature and the four
+adapters install from `https://downloads.openflexo.org/FML-Eclipse/3.0-SNAPSHOT/update-site/` in a new Eclipse 2024-06. The Jenkins machines have
+no JDK 21 (checked): the one downloaded stays in the workspace of the job. Left: the page of the download server (`WEB-F-23`).
 
 ## Views
 
