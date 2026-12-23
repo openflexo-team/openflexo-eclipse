@@ -7,16 +7,16 @@ JDK_SHA256=bb8a93f9ae6e7a693b2b721e85dbeff26ae1a77447985a8d7afcdd9c7cf6222e
 MAVEN_URL="https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/$MAVEN_VERSION/apache-maven-$MAVEN_VERSION-bin.tar.gz"
 JDK_URL="https://github.com/adoptium/temurin21-binaries/releases/download/jdk-$(echo $JDK_RELEASE | sed 's/_/%2B/')/OpenJDK21U-jdk_x64_linux_hotspot_$JDK_RELEASE.tar.gz"
 
-# fetch <url> <sha256|sha512> <digest> <folder>: unpacks a tar.gz, without its root folder; the folder appears only once complete
+# fetch <url> <SHA-256|SHA-512> <digest> <folder>: unpacks a tar.gz, without its root folder; the folder appears only once complete
 fetch() {
   [ -d "$4" ] && return 0
   echo "Downloading $1"
   rm -rf .tools/download
   mkdir -p .tools/download/content
-  curl -fsSL --retry 3 --connect-timeout 30 -o .tools/download/archive "$1"
-  bits="${2#sha}"
-  actual="$( (sha${bits}sum .tools/download/archive 2>/dev/null || shasum -a "$bits" .tools/download/archive) | cut -d' ' -f1)"
-  [ "$actual" = "$3" ] || { echo "$1 does not have the expected $2" >&2; return 1; }
+  # With the Java at hand (17 or later): the Jenkins agent has no curl
+  java=java
+  if [ -n "${JAVA_HOME:-}" ]; then java="$JAVA_HOME/bin/java"; fi
+  "$java" scripts/Download.java "$1" .tools/download/archive "$2" "$3"
   tar -xzf .tools/download/archive -C .tools/download/content --strip-components=1
   mv .tools/download/content "$4"
   rm -rf .tools/download
@@ -28,18 +28,20 @@ if [ -z "${JAVA_HOME:-}" ] || [ "$(java_major "$JAVA_HOME")" -lt 21 ] 2>/dev/nul
   case "$(uname -s)-$(uname -m)" in
     Darwin-*) JAVA_HOME="$(/usr/libexec/java_home -v 21)" ;;
     Linux-x86_64)
-      JAVA_HOME=
+      found=
       for home in /usr/lib/jvm/*21*; do
         # A JDK (javac), not a runtime alone
-        if [ -x "$home/bin/javac" ] && [ "$(java_major "$home")" = 21 ]; then JAVA_HOME="$home"; break; fi
+        if [ -x "$home/bin/javac" ] && [ "$(java_major "$home")" = 21 ]; then found="$home"; break; fi
       done
-      if [ -z "$JAVA_HOME" ]; then
-        fetch "$JDK_URL" sha256 "$JDK_SHA256" ".tools/jdk-$JDK_RELEASE"
-        JAVA_HOME="$PWD/.tools/jdk-$JDK_RELEASE"
-      fi ;;
+      if [ -z "$found" ]; then
+        echo "No JDK 21 in /usr/lib/jvm, which holds: $(ls /usr/lib/jvm 2>/dev/null | tr '\n' ' ')"
+        fetch "$JDK_URL" SHA-256 "$JDK_SHA256" ".tools/jdk-$JDK_RELEASE"
+        found="$PWD/.tools/jdk-$JDK_RELEASE"
+      fi
+      JAVA_HOME="$found" ;;
     *) echo "Set JAVA_HOME to a Java 21 or later" >&2; return 1 ;;
   esac
 fi
 export JAVA_HOME
-fetch "$MAVEN_URL" sha512 "$MAVEN_SHA512" ".tools/maven-$MAVEN_VERSION"
+fetch "$MAVEN_URL" SHA-512 "$MAVEN_SHA512" ".tools/maven-$MAVEN_VERSION"
 MVN="$PWD/.tools/maven-$MAVEN_VERSION/bin/mvn"

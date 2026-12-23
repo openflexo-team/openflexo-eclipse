@@ -85,7 +85,12 @@ Eclipse reads to find updates. The version is `3.0.0.<date and time>`, so each b
 used if there is one; if not, it is downloaded, as Maven is, at a fixed version whose digest is checked.
 
 **Checked locally (2026-12-23).** `scripts/ci.sh` with the local server and adapters, publication not sent: 12 tests, and p2 lists the five
-features of the prepared site. Left: the job, a first publication, the entry of the home page of the download server.
+features of the prepared site.
+
+**Progress (2026-12-23).** The job is created (view 3.0) and started by the adapters. Build #1 stopped at once: the agent has no `curl` and no
+JDK 21 in `/usr/lib/jvm`; the downloads are now done by the Java 17 of the job (`scripts/Download.java`). The same script, run locally with the
+server and the adapters published by that cascade, passes. Left: a green build, a first publication, the entry of the home page of the
+download server.
 
 ## Views
 
