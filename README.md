@@ -14,7 +14,9 @@ until then, completion proposes what the text allows.
 
 The Eclipse must already hold LSP4E and TM4E, as the packages for Java and for modeling do.
 
-1. `Help > Install New Software... > Add... > Archive...`, choose `site/target/org.openflexo.eclipse.site-<version>.zip`.
+1. `Help > Install New Software... > Add...`, location `https://downloads.openflexo.org/FML-Eclipse/3.0-SNAPSHOT/update-site/`. Eclipse
+   finds the later versions there (`Help > Check for Updates`). Without network: `Add... > Archive...` and the zip of
+   `https://downloads.openflexo.org/FML-Eclipse/3.0-SNAPSHOT/`, or the one built locally in `site/target/`.
 2. Check **FML (OpenFlexo)**, and the adapters of the technologies your units use: **FML JSON**, **FML CSV**, **FML DocX**, **FML OWL**.
 3. **Uncheck "Contact all update sites during install to find required software"** (bottom of the dialog).
 4. On the next page, **Install Details**, only the items you checked must be listed. If other items are installed or updated, cancel.
@@ -46,9 +48,15 @@ theme is chosen by a right click in the editor, `Switch to Theme...`, or in `Pre
 
 ## Building
 
-A Java 21 and Maven 3.9.9 or later (Tycho). The server is taken from a local build of the workspace:
+A Java 21 (Tycho). Maven is downloaded into `.tools/` by the scripts. The server and the adapters are taken from Artifactory, or from local
+builds of the workspace:
+
+    java scripts/Prepare.java                         # the last published server and adapters into the plug-ins
+    scripts/build.sh                                  # mvn verify: update site in site/target, and tests in a real Eclipse (needs a display)
 
     ./gradlew :openflexo-core:fml-lsp:installDist     # from openflexo-dev
     ./gradlew :openflexo-json:json-ta:lspBundle       # the same for csv, docx and owl
-    scripts/prepare.sh                                # server, grammar, editing rules and adapters into the plug-ins
-    mvn verify                                        # update site in site/target, and a test in a real Eclipse (needs a display)
+    java scripts/Prepare.java --from-local ..         # the local ones instead
+
+The Jenkins job `openflexo-eclipse-3.0` runs `scripts/ci.sh`: the same steps from Artifactory and, with `PUBLISH`, the copy to
+downloads.openflexo.org.

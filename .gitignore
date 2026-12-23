@@ -68,8 +68,10 @@ Thumbs.db
 # =====================================================================
 #  LOCAL - rules specific to this repository (below this line only)
 # =====================================================================
-# Filled by scripts/prepare.sh: the server, its grammar and editing rules
+# Filled by scripts/Prepare.java: the server, its grammar and editing rules
 plugins/org.openflexo.eclipse.fml/server/
 plugins/org.openflexo.eclipse.fml/syntaxes/
 # and the bundle of each technology adapter
 plugins/org.openflexo.eclipse.fml.*/bundle/
+# Java and Maven downloaded by scripts/tools.sh
+.tools/

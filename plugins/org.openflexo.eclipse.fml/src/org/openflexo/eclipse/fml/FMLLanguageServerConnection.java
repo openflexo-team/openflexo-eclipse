@@ -86,7 +86,7 @@ public class FMLLanguageServerConnection extends ProcessStreamConnectionProvider
 		} else {
 			URL url = bundle.getEntry("server");
 			if (url == null) {
-				throw new IOException("This build of the FML plug-in does not embed the language server (scripts/prepare.sh)");
+				throw new IOException("This build of the FML plug-in does not embed the language server (scripts/Prepare.java)");
 			}
 			folder = new File(FileLocator.toFileURL(url).getPath()).toPath();
 		}

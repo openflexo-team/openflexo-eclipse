@@ -68,15 +68,24 @@ shows the adapters in use, with their version and origin; what serves to develop
 **Verified.** In a real Eclipse, a unit that uses the four adapters shows no error but the one put in it; with an adapter that is not
 installed, that one is reported. `BillOfMaterials` of `mom-challenge` goes from 30 diagnostics to none, in 2.9 s either way.
 
-**To add an adapter.** Copy a plug-in and a feature of an adapter, then add them to `pom.xml`, `site/category.xml` and `scripts/prepare.sh`.
+**To add an adapter.** Copy a plug-in and a feature of an adapter, then add them to `pom.xml`, `site/category.xml` and `scripts/Prepare.java`.
 
 ## Build and delivery
 
-### ECLIPSE-F-3 — Jenkins job and publication of the update site  ·  `TODO`
+### ECLIPSE-F-3 — Jenkins job and publication of the update site  ·  `IN PROGRESS`
 
 Build and test on Jenkins, publication of the update site on downloads.openflexo.org. The download page must give the install steps
 of the README: with "Contact all update sites" checked, p2 upgraded the platform of a user's Eclipse, which no longer started
 (2026-12-22).
+
+**Design (2026-12-23), that of `VSCODE-F-3` and `VSCODE-F-4`.** A job `openflexo-eclipse-3.0`, downstream of the JSON, CSV, DocX and OWL adapters,
+runs `scripts/ci.sh` under Xvnc: server and adapters from Artifactory, build, tests in a real Eclipse. It publishes on demand (`PUBLISH`) to
+`FML-Eclipse/<version>/` of downloads.openflexo.org: the zip of the site in a folder per day, and `update-site/`, at a fixed address that
+Eclipse reads to find updates. The version is `3.0.0.<date and time>`, so each build updates the previous ones. A Java 21 of the agent is
+used if there is one; if not, it is downloaded, as Maven is, at a fixed version whose digest is checked.
+
+**Checked locally (2026-12-23).** `scripts/ci.sh` with the local server and adapters, publication not sent: 12 tests, and p2 lists the five
+features of the prepared site. Left: the job, a first publication, the entry of the home page of the download server.
 
 ## Views
 
