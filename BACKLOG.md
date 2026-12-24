@@ -79,7 +79,16 @@ shows the adapters in use, with their version and origin; what serves to develop
 **Verified.** In a real Eclipse, a unit that uses the four adapters shows no error but the one put in it; with an adapter that is not
 installed, that one is reported. `BillOfMaterials` of `mom-challenge` goes from 30 diagnostics to none, in 2.9 s either way.
 
-**To add an adapter.** Copy a plug-in and a feature of an adapter, then add them to `pom.xml`, `site/category.xml` and `scripts/Prepare.java`.
+**To add an adapter.** See `ECLIPSE-F-7`.
+
+### ECLIPSE-F-7 — A feature for every technology adapter  ·  `DONE`
+
+**Done (2026-12-24).** 21 adapters instead of 4: the Eclipse side of `VSCODE-F-6` (openflexo-vscode), which holds the decisions. The plug-ins, the
+features, their places in `pom.xml` and `site/category.xml`, `adapters.properties` (read by `scripts/Prepare.java`), the manifest of the tests
+and the table of the README are written by `scripts/make-adapters.js` of openflexo-vscode from its catalogue `adapters.json`.
+
+**Verified (2026-12-24, server and bundles of Artifactory).** The build gives 22 features, and the 20 tests pass in a real Eclipse with all the
+adapters installed. The update site is 203 MB.
 
 ## Build and delivery
 

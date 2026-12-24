@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feature id="org.openflexo.eclipse.fml.xlsx.feature" label="FML XLSX (OpenFlexo)" version="3.0.0.qualifier" provider-name="OpenFlexo">
+  <description>The XLSX technology adapter for the FML language server: the FML units that use Excel workbooks (BasicExcelModelSlot) are analysed.</description>
+  <license url="https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12">EUPL-1.1+ or GPL-3.0-or-later</license>
+  <requires>
+    <import feature="org.openflexo.eclipse.fml.feature" version="3.0.0" match="compatible"/>
+  </requires>
+  <plugin id="org.openflexo.eclipse.fml.xlsx" version="0.0.0"/>
+</feature>

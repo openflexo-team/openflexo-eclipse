@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: FML EMF (OpenFlexo)
+Bundle-SymbolicName: org.openflexo.eclipse.fml.emf;singleton:=true
+Bundle-Version: 3.0.0.qualifier
+Bundle-Vendor: OpenFlexo
+Automatic-Module-Name: org.openflexo.eclipse.fml.emf
+Require-Bundle: org.openflexo.eclipse.fml
+Eclipse-BundleShape: dir

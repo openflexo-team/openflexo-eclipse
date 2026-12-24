@@ -18,7 +18,7 @@ The Eclipse must already hold LSP4E and TM4E, as the packages for Java and for m
 1. `Help > Install New Software... > Add...`, location `https://downloads.openflexo.org/FML-Eclipse/3.0-SNAPSHOT/update-site/`. Eclipse
    finds the later versions there (`Help > Check for Updates`). Without network: `Add... > Archive...` and the zip of
    `https://downloads.openflexo.org/FML-Eclipse/3.0-SNAPSHOT/`, or the one built locally in `site/target/`.
-2. Check **FML (OpenFlexo)**, and the adapters of the technologies your units use: **FML JSON**, **FML CSV**, **FML DocX**, **FML OWL**.
+2. Check **FML (OpenFlexo)**, and the adapters of the technologies your units use: **FML JSON**, **FML CSV**, **FML XLSX**...
 3. **Uncheck "Contact all update sites during install to find required software"** (bottom of the dialog).
 4. On the next page, **Install Details**, only the items you checked must be listed. If other items are installed or updated, cancel.
 
@@ -27,6 +27,34 @@ instance those of the next release), and leave an Eclipse that does not start: t
 2026-12. With the site of this plug-in alone, the install adds one bundle per item and changes nothing else.
 
 ## Technology adapters
+
+<!-- adapters:begin (written by scripts/make-adapters.js of openflexo-vscode) -->
+
+| Feature | For the units that use |
+|---|---|
+| **FML JSON** | JSON documents |
+| **FML CSV** | CSV files |
+| **FML DocX** | Word documents |
+| **FML OWL** | OWL ontologies |
+| **FML B** | B machines |
+| **FML Diagram** | OpenFlexo diagrams |
+| **FML EMF** | EMF models |
+| **FML Java** | Java sources |
+| **FML JDBC** | relational databases |
+| **FML Kafka** | Kafka servers |
+| **FML Markdown** | Markdown documents |
+| **FML MCP** | MCP servers |
+| **FML ODT** | OpenDocument texts |
+| **FML OPC UA** | OPC UA servers |
+| **FML OSLC** | OSLC services |
+| **FML PDF** | PDF documents |
+| **FML PPTX** | PowerPoint presentations |
+| **FML REST** | REST services |
+| **FML Rhapsody** | Rhapsody projects |
+| **FML XLSX** | Excel workbooks |
+| **FML XML** | XML documents |
+
+<!-- adapters:end -->
 
 Without the adapter of a technology, the units that use it are reported with errors ("its technology adapter is not available"). An
 adapter is added or removed by installing or uninstalling its feature. `Preferences > FML (OpenFlexo)` shows those in use; its group
@@ -56,8 +84,12 @@ builds of the workspace:
     scripts/build.sh                                  # mvn verify: update site in site/target, and tests in a real Eclipse (needs a display)
 
     ./gradlew :openflexo-core:fml-lsp:installDist     # from openflexo-dev
-    ./gradlew :openflexo-json:json-ta:lspBundle       # the same for csv, docx and owl
+    ./gradlew :openflexo-json:json-ta:lspBundle       # the same for each adapter of adapters.properties
     java scripts/Prepare.java --from-local ..         # the local ones instead
+
+The plug-in and the feature of each adapter, their places in `pom.xml` and `site/category.xml`, `adapters.properties` and the table above are
+written by `scripts/make-adapters.js` of openflexo-vscode from its catalogue `adapters.json`: do not edit them. **To add an adapter**, follow
+"Adding a technology adapter" in the README of openflexo-vscode.
 
 The Jenkins job `openflexo-eclipse-3.0` runs `scripts/ci.sh`: the same steps from Artifactory and, with `PUBLISH`, the copy to
 downloads.openflexo.org.

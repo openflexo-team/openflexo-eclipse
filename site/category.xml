@@ -15,5 +15,56 @@
   <feature id="org.openflexo.eclipse.fml.owl.feature" version="0.0.0">
     <category name="openflexo"/>
   </feature>
+  <feature id="org.openflexo.eclipse.fml.b.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <feature id="org.openflexo.eclipse.fml.diagram.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <feature id="org.openflexo.eclipse.fml.emf.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <feature id="org.openflexo.eclipse.fml.java.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <feature id="org.openflexo.eclipse.fml.jdbc.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <feature id="org.openflexo.eclipse.fml.kafka.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <feature id="org.openflexo.eclipse.fml.markdown.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <feature id="org.openflexo.eclipse.fml.mcp.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <feature id="org.openflexo.eclipse.fml.odt.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <feature id="org.openflexo.eclipse.fml.opcua.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <feature id="org.openflexo.eclipse.fml.oslc.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <feature id="org.openflexo.eclipse.fml.pdf.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <feature id="org.openflexo.eclipse.fml.pptx.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <feature id="org.openflexo.eclipse.fml.rest.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <feature id="org.openflexo.eclipse.fml.rhapsody.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <feature id="org.openflexo.eclipse.fml.xlsx.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
+  <feature id="org.openflexo.eclipse.fml.xml.feature" version="0.0.0">
+    <category name="openflexo"/>
+  </feature>
   <category-def name="openflexo" label="OpenFlexo"/>
 </site>

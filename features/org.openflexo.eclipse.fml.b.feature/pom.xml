@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.openflexo.eclipse</groupId>
+    <artifactId>openflexo-eclipse</artifactId>
+    <version>3.0.0-SNAPSHOT</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>org.openflexo.eclipse.fml.b.feature</artifactId>
+  <packaging>eclipse-feature</packaging>
+</project>

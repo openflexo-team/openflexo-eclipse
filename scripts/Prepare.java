@@ -12,7 +12,9 @@ import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.HashSet;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -22,7 +24,8 @@ import java.util.zip.ZipInputStream;
 
 /**
  * Fills the plug-ins, before the build, with what they embed: the FML language server, its colouring grammar and its editing rules
- * (org.openflexo.eclipse.fml/server and /syntaxes), and the bundle of each technology adapter (org.openflexo.eclipse.fml.NAME/bundle).
+ * (org.openflexo.eclipse.fml/server and /syntaxes), and the bundle of each technology adapter of adapters.properties
+ * (org.openflexo.eclipse.fml.NAME/bundle).
  *
  * <pre>
  * java scripts/Prepare.java [--version 3.0-SNAPSHOT]          from Artifactory (maven.openflexo.org, anonymous read)
@@ -34,7 +37,6 @@ import java.util.zip.ZipInputStream;
 public class Prepare {
 
 	private static final String REPOSITORY = "https://maven.openflexo.org/artifactory";
-	private static final List<String> ADAPTERS = List.of("json", "csv", "docx", "owl");
 	private static final HttpClient HTTP = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL)
 			.connectTimeout(Duration.ofSeconds(30)).build();
 
@@ -59,12 +61,27 @@ public class Prepare {
 		Path work = Files.createTempDirectory("openflexo-eclipse");
 		try {
 			prepareServer(version, workspace, plugins.resolve("org.openflexo.eclipse.fml"), work);
-			for (String name : ADAPTERS) {
-				prepareAdapter(name, version, workspace, plugins.resolve("org.openflexo.eclipse.fml." + name), work);
+			for (Map.Entry<String, String> adapter : adapters().entrySet()) {
+				prepareAdapter(adapter.getValue(), version, workspace, plugins.resolve("org.openflexo.eclipse.fml." + adapter.getKey()), work);
 			}
 		} finally {
 			delete(work);
 		}
+	}
+
+	/** @return the adapters of adapters.properties, in its order: name of the plug-in, repository/module */
+	private static Map<String, String> adapters() throws IOException {
+		Map<String, String> adapters = new LinkedHashMap<>();
+		for (String line : Files.readAllLines(Path.of("adapters.properties"))) {
+			if (!line.isBlank() && !line.startsWith("#")) {
+				String[] parts = line.split("=", 2);
+				if (parts.length != 2 || !parts[1].contains("/")) {
+					throw new IllegalStateException("adapters.properties: <name>=<repository>/<module> expected, found " + line);
+				}
+				adapters.put(parts[0].trim(), parts[1].trim());
+			}
+		}
+		return adapters;
 	}
 
 	private static void prepareServer(String version, Path workspace, Path plugin, Path work) throws Exception {
@@ -98,23 +115,25 @@ public class Prepare {
 		System.out.println("fml-lsp: " + check(server, "fml-lsp.json") + " jars checked");
 	}
 
-	private static void prepareAdapter(String name, String version, Path workspace, Path plugin, Path work) throws Exception {
+	/** @param source the repository of the adapter and its module, repository/module */
+	private static void prepareAdapter(String source, String version, Path workspace, Path plugin, Path work) throws Exception {
+		String repository = source.substring(0, source.indexOf('/'));
+		String module = source.substring(source.indexOf('/') + 1);
 		Path zip;
 		if (workspace != null) {
-			Path distributions = workspace.resolve("openflexo-" + name + "/" + name + "-ta/build/distributions");
+			Path distributions = workspace.resolve(source + "/build/distributions");
 			if (!Files.isDirectory(distributions)) {
-				throw new IllegalStateException("No bundle for " + name + "-ta: run ./gradlew :openflexo-" + name + ":" + name
-						+ "-ta:lspBundle from openflexo-dev");
+				throw new IllegalStateException("No bundle for " + module + ": run ./gradlew :" + repository + ":" + module + ":lspBundle from openflexo-dev");
 			}
 			zip = single(distributions, "-lsp-bundle.zip");
 		}
 		else {
-			zip = download(name + "-ta", version, "lsp-bundle", work);
+			zip = download(module, version, "lsp-bundle", work);
 		}
 		Path bundle = plugin.resolve("bundle");
 		delete(bundle);
 		unzip(zip, bundle);
-		System.out.println(name + "-ta: " + check(bundle, "bundle.json") + " jars checked");
+		System.out.println(module + ": " + check(bundle, "bundle.json") + " jars checked");
 	}
 
 	/** Downloads the zip of org.openflexo:module:version with a classifier, the latest snapshot for a -SNAPSHOT version */

@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IFolder;
@@ -65,10 +66,10 @@ public class TestTechnologyAdapters {
 		project.create(null);
 		project.open(null);
 		IFile file = create(project, "Adapters", UNIT);
-		// The same with an adapter that is not there: its error shows that the four others are what makes the difference
-		IFile missing = create(project, "Missing", UNIT.replace("Adapters", "Missing").replace("ta.json.JSONModelSlot as JSON", "technologyadapter.excel.ExcelModelSlot as XLS")
-				.replace("import org.openflexo.ta.json.model.JSONDocument;", "import org.openflexo.technologyadapter.excel.model.ExcelWorkbook;")
-				.replace("JSONDocument json with JSONModelSlot()", "ExcelWorkbook json with ExcelModelSlot()"));
+		// The same with an adapter that is never delivered (the template xx): its error shows that the others are what makes the difference
+		IFile missing = create(project, "Missing", UNIT.replace("Adapters", "Missing").replace("ta.json.JSONModelSlot as JSON", "technologyadapter.xx.XXModelSlot as XX")
+				.replace("import org.openflexo.ta.json.model.JSONDocument;", "import org.openflexo.technologyadapter.xx.model.XXText;")
+				.replace("JSONDocument json with JSONModelSlot()", "XXText json with XXModelSlot()"));
 
 		IDE.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), file);
 		TestFMLEditor.waitFor("the error of the mistake", () -> TestFMLEditor.errorLines(file).contains(MISTAKE_LINE));
@@ -88,7 +89,8 @@ public class TestTechnologyAdapters {
 
 	@Test
 	public void aLocalBundleReplacesTheOneOfAPlugin() throws Exception {
-		assertEquals(Set.of("json-ta 3.0", "csv-ta 3.0", "docx-ta 3.0", "owl-ta 3.0"), adapters());
+		Set<String> expected = deliveredAdapters();
+		assertEquals(expected, adapters());
 		Path local = Files.createTempDirectory("fml-adapter");
 		Files.createDirectory(local.resolve("lib"));
 		Files.createFile(local.resolve("lib/json.jar"));
@@ -96,7 +98,9 @@ public class TestTechnologyAdapters {
 		IEclipsePreferences preferences = InstanceScope.INSTANCE.getNode("org.openflexo.eclipse.fml");
 		preferences.put("adapterFolders", local + File.pathSeparator + local.resolve("not-there"));
 		try {
-			assertEquals(Set.of("json-ta local", "csv-ta 3.0", "docx-ta 3.0", "owl-ta 3.0"), adapters());
+			expected.remove("json-ta 3.0");
+			expected.add("json-ta local");
+			assertEquals(expected, adapters());
 			Set<String> origins = preferencePageRows();
 			assertTrue(origins.toString(), origins.contains("json-ta|Local: " + local));
 			assertTrue(origins.toString(), origins.contains("owl-ta|Installed"));
@@ -144,6 +148,14 @@ public class TestTechnologyAdapters {
 			} else if (child instanceof Composite composite) {
 				collect(composite, rows);
 			}
+		}
+	}
+
+	/** Every adapter of adapters.properties, at the root of the repository (the tests run in the folder of their project) */
+	private static Set<String> deliveredAdapters() throws Exception {
+		try (Stream<String> lines = Files.lines(Path.of("../../adapters.properties"))) {
+			return lines.filter(line -> !line.isBlank() && !line.startsWith("#")).map(line -> line.substring(line.indexOf('/') + 1).trim() + " 3.0")
+					.collect(Collectors.toCollection(TreeSet::new));
 		}
 	}
 

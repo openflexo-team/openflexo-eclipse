@@ -24,6 +24,40 @@
     <module>features/org.openflexo.eclipse.fml.docx.feature</module>
     <module>plugins/org.openflexo.eclipse.fml.owl</module>
     <module>features/org.openflexo.eclipse.fml.owl.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.b</module>
+    <module>features/org.openflexo.eclipse.fml.b.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.diagram</module>
+    <module>features/org.openflexo.eclipse.fml.diagram.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.emf</module>
+    <module>features/org.openflexo.eclipse.fml.emf.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.java</module>
+    <module>features/org.openflexo.eclipse.fml.java.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.jdbc</module>
+    <module>features/org.openflexo.eclipse.fml.jdbc.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.kafka</module>
+    <module>features/org.openflexo.eclipse.fml.kafka.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.markdown</module>
+    <module>features/org.openflexo.eclipse.fml.markdown.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.mcp</module>
+    <module>features/org.openflexo.eclipse.fml.mcp.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.odt</module>
+    <module>features/org.openflexo.eclipse.fml.odt.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.opcua</module>
+    <module>features/org.openflexo.eclipse.fml.opcua.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.oslc</module>
+    <module>features/org.openflexo.eclipse.fml.oslc.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.pdf</module>
+    <module>features/org.openflexo.eclipse.fml.pdf.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.pptx</module>
+    <module>features/org.openflexo.eclipse.fml.pptx.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.rest</module>
+    <module>features/org.openflexo.eclipse.fml.rest.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.rhapsody</module>
+    <module>features/org.openflexo.eclipse.fml.rhapsody.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.xlsx</module>
+    <module>features/org.openflexo.eclipse.fml.xlsx.feature</module>
+    <module>plugins/org.openflexo.eclipse.fml.xml</module>
+    <module>features/org.openflexo.eclipse.fml.xml.feature</module>
     <module>site</module>
     <module>tests/org.openflexo.eclipse.fml.tests</module>
   </modules>
