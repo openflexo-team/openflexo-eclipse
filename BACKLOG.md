@@ -83,6 +83,8 @@ installed, that one is reported. `BillOfMaterials` of `mom-challenge` goes from 
 
 ### ECLIPSE-F-7 — A feature for every technology adapter  ·  `DONE`
 
+**GitHub:** [openflexo-team/openflexo-eclipse#8](https://github.com/openflexo-team/openflexo-eclipse/issues/8)
+
 **Done (2026-12-24).** 21 adapters instead of 4: the Eclipse side of `VSCODE-F-6` (openflexo-vscode), which holds the decisions. The plug-ins, the
 features, their places in `pom.xml` and `site/category.xml`, `adapters.properties` (read by `scripts/Prepare.java`), the manifest of the tests
 and the table of the README are written by `scripts/make-adapters.js` of openflexo-vscode from its catalogue `adapters.json`.
